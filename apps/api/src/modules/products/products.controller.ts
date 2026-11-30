@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, Post, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -11,6 +20,7 @@ import { Role } from '../../../generated/prisma/enums.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import type { JwtPayload } from '../../common/guards/jwt-auth.guard.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
+import { UpdateProductDto } from './dto/update-product.dto.js';
 import { ProductsService } from './products.service.js';
 
 @ApiTags('products')
@@ -88,5 +98,50 @@ export class ProductsController {
   })
   findByBarcode(@Param('barcode') barcode: string) {
     return this.products.findActiveByBarcode(barcode);
+  }
+
+  @Patch(':id')
+  @Roles(Role.MANAGER)
+  @ApiOperation({ summary: 'Atualiza os dados de um produto cadastrado' })
+  @ApiParam({ name: 'id', description: 'Identificador do produto' })
+  @ApiResponse({ status: 200, description: 'Produto atualizado com sucesso' })
+  @ApiResponse({ status: 400, description: 'Corpo da requisição inválido' })
+  @ApiResponse({
+    status: 401,
+    description: 'Sessão ausente, inválida ou expirada',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Acesso permitido apenas para gerentes',
+  })
+  @ApiResponse({ status: 404, description: 'Produto não encontrado.' })
+  @ApiResponse({
+    status: 409,
+    description: 'Já existe um produto com este código de barras.',
+  })
+  update(@Param('id') id: string, @Body() body: UpdateProductDto) {
+    return this.products.update(id, body);
+  }
+
+  @Patch(':id/deactivate')
+  @Roles(Role.MANAGER)
+  @ApiOperation({ summary: 'Desativa um produto ativo do catálogo' })
+  @ApiParam({ name: 'id', description: 'Identificador do produto' })
+  @ApiResponse({ status: 200, description: 'Produto desativado com sucesso' })
+  @ApiResponse({
+    status: 401,
+    description: 'Sessão ausente, inválida ou expirada',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Acesso permitido apenas para gerentes',
+  })
+  @ApiResponse({ status: 404, description: 'Produto não encontrado.' })
+  @ApiResponse({
+    status: 422,
+    description: 'O produto já está desativado.',
+  })
+  deactivate(@Param('id') id: string) {
+    return this.products.deactivate(id);
   }
 }

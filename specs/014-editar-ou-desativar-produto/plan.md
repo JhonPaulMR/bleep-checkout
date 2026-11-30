@@ -24,7 +24,7 @@
 
 ## Tarefas
 
-- [ ] **Tarefa 1 — Implementar `PATCH /products/:id` e `PATCH /products/:id/deactivate` na API (unit + e2e)**
+- [x] **Tarefa 1 — Implementar `PATCH /products/:id` e `PATCH /products/:id/deactivate` na API (unit + e2e)**
   - Cobre: CA1 (edição de produto preservando `unitPriceCents` em vendas antigas e usando novo preço em novas vendas), CA2 (`409` em código de barras duplicado de outro produto, permitindo manter o próprio; `400` para payload inválido), CA3 (desativação `active: false` bloqueando busca por nome/barcode/`POST /sales` e preservando vendas antigas), CA4 (`403` para `OPERATOR` e `404` para produto inexistente), CA5 (`422` `"O produto já está desativado."` para produto já `active: false`)
   - Teste primeiro: testes unitários em `products.service.spec.ts` (`update` mantendo barcode, alterando barcode livre, `409` duplicado/P2002, `404`; `deactivate` em ativo, `404`, `422` já desativado/corrida `count === 0`) e testes e2e em `apps/api/test/products.e2e-spec.ts` contra PostgreSQL real cobrindo `PATCH /products/:id` (`200` + preservação de `SaleItem.unitPriceCents` em venda antiga e novo preço em nova venda, `400`, `401`, `403`, `404`, `409`) e `PATCH /products/:id/deactivate` (`200` + invisibilidade em `GET /products`, `404` em `GET /products/barcode/:barcode`, `422` em `POST /sales` preservando venda antiga, `401`, `403`, `404`, `422` já desativado); falham porque DTO, rotas e métodos ainda não existem
   - Arquivos previstos: `apps/api/src/modules/products/dto/update-product.dto.ts`, `apps/api/src/modules/products/products.controller.ts`, `apps/api/src/modules/products/products.service.ts`, `apps/api/src/modules/products/products.service.spec.ts`, `apps/api/test/products.e2e-spec.ts`
