@@ -1,10 +1,10 @@
-<main class="min-h-screen bg-fundo">
+<main class="min-h-screen">
   <div class="mx-auto flex max-w-7xl flex-col gap-lg px-lg py-xl">
     <header class="flex flex-col gap-md sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-md">
         <div class="h-12 w-1.5 shrink-0 rounded-full bg-primaria" aria-hidden="true"></div>
         <div>
-          <h1 class="text-titulo-pagina text-texto">Clientes</h1>
+          <h1 class="text-titulo-pagina tracking-tight text-texto">Clientes</h1>
           <p class="mt-xs text-corpo text-texto-suave">
             Cadastre clientes e o crédito que eles podem usar para pagar
           </p>
@@ -15,58 +15,69 @@
         type="button"
         data-testid="open-new-customer-modal"
         (click)="openModal()"
-        class="inline-flex items-center justify-center gap-xs rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm transition-colors hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+        class="inline-flex items-center justify-center gap-xs rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
       >
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
-        <span>+ Novo Cliente</span>
+        <span>Novo Cliente</span>
       </button>
     </header>
 
     <section aria-label="Resumo de clientes" class="grid grid-cols-1 gap-md md:grid-cols-3">
-      <div
-        class="flex items-start justify-between rounded-2xl border border-desabilitado/60 bg-superficie p-lg shadow-sm"
-      >
+      <div class="glass-card flex items-start justify-between rounded-2xl p-lg">
         <div>
-          <p class="text-legenda text-texto-suave">Total em Créditos Ativos</p>
-          <p data-testid="stat-total-credit" class="mt-xs text-valor-destaque text-sucesso">
+          <p class="text-legenda font-semibold uppercase tracking-wider text-texto-suave">
+            Total em Créditos Ativos
+          </p>
+          <p
+            data-testid="stat-total-credit"
+            class="tnum mt-xs text-valor-destaque tracking-tight text-sucesso"
+          >
             {{ formatBalance(totalCreditCents()) }}
           </p>
-          <p class="mt-xs text-legenda text-texto-suave">
+          <p class="tnum mt-xs text-legenda text-texto-suave">
             {{ positiveBalanceCount() }} clientes com saldo positivo
           </p>
         </div>
         <div
           class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sucesso/10 text-sucesso"
         >
-          <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">
+            account_balance_wallet
+          </span>
         </div>
       </div>
 
-      <div
-        class="flex items-start justify-between rounded-2xl border border-desabilitado/60 bg-superficie p-lg shadow-sm"
-      >
+      <div class="glass-card flex items-start justify-between rounded-2xl p-lg">
         <div>
-          <p class="text-legenda text-texto-suave">Base Cadastrada</p>
-          <p data-testid="stat-total-customers" class="mt-xs text-valor-destaque text-texto">
+          <p class="text-legenda font-semibold uppercase tracking-wider text-texto-suave">
+            Base Cadastrada
+          </p>
+          <p
+            data-testid="stat-total-customers"
+            class="tnum mt-xs text-valor-destaque tracking-tight text-texto"
+          >
             {{ customers().length }}
           </p>
-          <p class="mt-xs text-legenda text-texto-suave">
+          <p class="tnum mt-xs text-legenda text-texto-suave">
             {{ zeroBalanceCount() }} com saldo zerado
           </p>
         </div>
         <div
           class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
         >
-          <span class="material-symbols-outlined" aria-hidden="true">group</span>
+          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">group</span>
         </div>
       </div>
 
-      <div
-        class="flex items-start justify-between rounded-2xl border border-desabilitado/60 bg-superficie p-lg shadow-sm"
-      >
+      <div class="glass-card flex items-start justify-between rounded-2xl p-lg">
         <div>
-          <p class="text-legenda text-texto-suave">Clientes com Saldo</p>
-          <p data-testid="stat-positive-balance" class="mt-xs text-valor-destaque text-texto">
+          <p class="text-legenda font-semibold uppercase tracking-wider text-texto-suave">
+            Clientes com Saldo
+          </p>
+          <p
+            data-testid="stat-positive-balance"
+            class="tnum mt-xs text-valor-destaque tracking-tight text-texto"
+          >
             {{ positiveBalanceCount() }}
           </p>
           <p class="mt-xs text-legenda text-texto-suave">
@@ -76,39 +87,39 @@
         <div
           class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
         >
-          <span class="material-symbols-outlined" aria-hidden="true">insights</span>
+          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">insights</span>
         </div>
       </div>
     </section>
 
-    <section
-      aria-label="Diretório de Clientes"
-      class="overflow-hidden rounded-2xl border border-desabilitado/60 bg-superficie shadow-sm"
-    >
+    <section aria-label="Diretório de Clientes" class="glass-panel overflow-hidden rounded-2xl">
       <div
-        class="flex flex-col gap-md border-b border-desabilitado/60 p-lg sm:flex-row sm:items-center sm:justify-between"
+        class="flex flex-col gap-md border-b border-desabilitado/40 bg-superficie/40 p-lg sm:flex-row sm:items-center sm:justify-between"
       >
         <div class="flex items-center gap-sm">
           <span class="material-symbols-outlined text-primaria" aria-hidden="true">badge</span>
           <h2 class="text-titulo-secao text-texto">Diretório de Clientes</h2>
           <span
-            class="inline-flex rounded-full bg-fundo px-sm py-xs text-legenda font-semibold text-texto-suave"
+            class="tnum inline-flex rounded-full bg-primaria/10 px-sm py-xs text-legenda font-semibold text-primaria"
           >
             {{ filteredCustomers().length }} registros
           </span>
         </div>
 
-        <div
-          class="flex w-full items-center gap-sm rounded-xl border border-desabilitado/60 bg-fundo px-md py-xs sm:max-w-xs"
-        >
-          <span class="material-symbols-outlined text-texto-suave" aria-hidden="true">search</span>
+        <div class="relative flex w-full items-center sm:max-w-xs">
+          <span
+            class="material-symbols-outlined pointer-events-none absolute left-3 text-[18px] text-texto-suave"
+            aria-hidden="true"
+          >
+            search
+          </span>
           <input
             type="text"
             name="searchTerm"
             data-testid="customer-search-input"
             placeholder="Buscar por nome ou CPF..."
             aria-label="Buscar por nome ou CPF"
-            class="w-full bg-transparent py-xs text-corpo text-texto placeholder:text-texto-suave focus-visible:outline-none"
+            class="glass-input w-full rounded-xl py-xs pl-9 pr-md text-corpo text-texto placeholder:text-texto-suave"
             [ngModel]="searchTerm()"
             (ngModelChange)="searchTerm.set($event)"
           />
@@ -130,21 +141,33 @@
       } @else {
         <div class="overflow-x-auto">
           <table class="w-full border-collapse text-left">
-            <thead class="border-b border-desabilitado/60 bg-fundo/60">
+            <thead class="border-b border-desabilitado/40 bg-superficie/40">
               <tr>
-                <th class="px-lg py-md text-legenda font-semibold text-texto-suave">Nome</th>
-                <th class="px-lg py-md text-legenda font-semibold text-texto-suave">CPF</th>
-                <th class="px-lg py-md text-right text-legenda font-semibold text-texto-suave">
+                <th
+                  class="px-lg py-md text-legenda font-semibold uppercase tracking-wider text-texto-suave"
+                >
+                  Nome
+                </th>
+                <th
+                  class="px-lg py-md text-legenda font-semibold uppercase tracking-wider text-texto-suave"
+                >
+                  CPF
+                </th>
+                <th
+                  class="px-lg py-md text-right text-legenda font-semibold uppercase tracking-wider text-texto-suave"
+                >
                   Saldo de Crédito
                 </th>
-                <th class="px-lg py-md text-right text-legenda font-semibold text-texto-suave">
+                <th
+                  class="px-lg py-md text-right text-legenda font-semibold uppercase tracking-wider text-texto-suave"
+                >
                   Ações
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-desabilitado/60">
+            <tbody class="divide-y divide-desabilitado/40">
               @for (customer of filteredCustomers(); track customer.id) {
-                <tr class="transition-colors hover:bg-fundo/40">
+                <tr class="transition-colors hover:bg-primaria/5">
                   <td class="px-lg py-md">
                     <div class="flex items-center gap-sm">
                       <span
@@ -156,14 +179,15 @@
                       <span class="text-corpo font-semibold text-texto">{{ customer.name }}</span>
                     </div>
                   </td>
-                  <td class="px-lg py-md font-mono text-corpo text-texto-suave">
+                  <td class="tnum px-lg py-md font-mono text-corpo-sm font-medium text-texto-suave">
                     {{ formatCpf(customer.cpf) }}
                   </td>
                   <td class="px-lg py-md text-right">
                     <span
-                      class="inline-flex rounded-full bg-sucesso/10 px-sm py-xs text-legenda font-semibold text-sucesso"
+                      class="tnum inline-flex items-center gap-1.5 rounded-full bg-sucesso/10 px-sm py-xs text-legenda font-semibold text-sucesso"
                     >
-                      {{ formatBalance(customer.balanceCents) }}
+                      <span class="h-1.5 w-1.5 rounded-full bg-sucesso" aria-hidden="true"></span>
+                      <span>{{ formatBalance(customer.balanceCents) }}</span>
                     </span>
                   </td>
                   <td class="px-lg py-md text-right">
@@ -172,12 +196,12 @@
                       [attr.data-testid]="'add-credit-' + customer.id"
                       aria-label="Adicionar crédito"
                       (click)="openCreditModal(customer)"
-                      class="inline-flex items-center gap-xs rounded-lg bg-primaria px-sm py-xs text-legenda font-semibold text-superficie transition-colors hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+                      class="inline-flex items-center gap-xs rounded-lg bg-primaria px-sm py-xs text-legenda font-semibold text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
                     >
                       <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
                         add_card
                       </span>
-                      <span>+ Adicionar crédito</span>
+                      <span>Adicionar crédito</span>
                     </button>
                   </td>
                 </tr>
@@ -197,10 +221,10 @@
       data-testid="customer-modal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
     >
-      <div
-        class="w-full max-w-lg rounded-2xl border border-desabilitado/60 bg-superficie p-lg shadow-xl"
-      >
-        <div class="mb-lg flex items-start justify-between gap-md">
+      <div class="glass-modal w-full max-w-lg overflow-hidden rounded-2xl">
+        <div
+          class="flex items-start justify-between gap-md border-b border-desabilitado/40 bg-superficie/40 px-lg py-md"
+        >
           <div class="flex items-start gap-sm">
             <div
               class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
@@ -222,13 +246,13 @@
             data-testid="close-customer-modal"
             [disabled]="saving()"
             (click)="closeModal()"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-texto-suave transition-colors hover:bg-fundo hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-texto-suave transition-colors hover:bg-superficie/80 hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
           </button>
         </div>
 
-        <form novalidate class="flex flex-col gap-md" (ngSubmit)="submit()">
+        <form novalidate class="flex flex-col gap-md p-lg" (ngSubmit)="submit()">
           <div class="flex flex-col gap-xs">
             <label for="customer-name" class="text-corpo-destaque text-texto">
               Nome <span class="text-perigo">*</span>
@@ -241,9 +265,9 @@
               placeholder="Ex.: Maria Silva"
               [ngModel]="name()"
               (ngModelChange)="name.set($event)"
-              class="rounded-xl border px-md py-sm text-corpo text-texto placeholder:text-texto-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+              class="glass-input rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
               [class.border-perigo]="submitted() && nameError()"
-              [class.border-desabilitado]="!(submitted() && nameError())"
+              [class.border-2]="submitted() && nameError()"
             />
             @if (submitted() && nameError(); as message) {
               <p class="text-legenda text-perigo" role="alert">{{ message }}</p>
@@ -263,11 +287,9 @@
               placeholder="000.000.000-00"
               [ngModel]="cpf()"
               (ngModelChange)="onCpfChange($event)"
-              class="rounded-xl px-md py-sm font-mono text-corpo text-texto placeholder:text-texto-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
-              [class.border]="!cpfHasError()"
-              [class.border-2]="cpfHasError()"
+              class="glass-input tnum rounded-xl px-md py-sm font-mono text-corpo text-texto placeholder:text-texto-suave"
               [class.border-perigo]="cpfHasError()"
-              [class.border-desabilitado]="!cpfHasError()"
+              [class.border-2]="cpfHasError()"
             />
             @if (cpfConflictError(); as message) {
               <p class="inline-flex items-center gap-xs text-legenda text-perigo" role="alert">
@@ -287,11 +309,11 @@
               Saldo inicial (R$) <span class="text-perigo">*</span>
             </label>
             <div
-              class="flex items-center rounded-xl border bg-superficie focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primaria"
+              class="glass-input flex items-center rounded-xl focus-within:border-primaria focus-within:bg-superficie focus-within:ring-4 focus-within:ring-primaria/10"
               [class.border-perigo]="submitted() && balanceError()"
-              [class.border-desabilitado]="!(submitted() && balanceError())"
+              [class.border-2]="submitted() && balanceError()"
             >
-              <span class="pl-md text-corpo text-texto-suave">R$</span>
+              <span class="pl-md text-corpo font-medium text-texto-suave">R$</span>
               <input
                 id="customer-balance"
                 type="text"
@@ -301,7 +323,7 @@
                 placeholder="0,00"
                 [ngModel]="initialBalance()"
                 (ngModelChange)="initialBalance.set($event)"
-                class="w-full bg-transparent px-sm py-sm text-corpo text-texto placeholder:text-texto-suave focus-visible:outline-none"
+                class="tnum w-full bg-transparent px-sm py-sm text-corpo text-texto placeholder:text-texto-suave focus-visible:outline-none"
               />
             </div>
             @if (submitted() && balanceError(); as message) {
@@ -310,7 +332,7 @@
           </div>
 
           <div
-            class="flex items-start gap-sm rounded-xl border border-desabilitado/60 bg-fundo p-sm text-legenda text-texto-suave"
+            class="flex items-start gap-sm rounded-xl border border-primaria/20 bg-primaria/5 p-sm text-legenda text-texto-suave"
           >
             <span class="material-symbols-outlined text-[18px] text-primaria" aria-hidden="true">
               info
@@ -330,7 +352,7 @@
               data-testid="cancel-customer-modal"
               [disabled]="saving()"
               (click)="closeModal()"
-              class="rounded-xl border border-desabilitado px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+              class="rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancelar
             </button>
@@ -338,7 +360,7 @@
               type="submit"
               data-testid="submit-customer"
               [disabled]="saving()"
-              class="rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm transition-colors hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:bg-desabilitado"
+              class="rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:bg-desabilitado"
             >
               @if (saving()) {
                 Salvando...
@@ -360,10 +382,10 @@
       data-testid="credit-modal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
     >
-      <div
-        class="w-full max-w-lg rounded-2xl border border-desabilitado/60 bg-superficie p-lg shadow-xl"
-      >
-        <div class="mb-lg flex items-start justify-between gap-md">
+      <div class="glass-modal w-full max-w-lg overflow-hidden rounded-2xl">
+        <div
+          class="flex items-start justify-between gap-md border-b border-desabilitado/40 bg-superficie/40 px-lg py-md"
+        >
           <div class="flex items-start gap-sm">
             <div
               class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
@@ -385,92 +407,94 @@
             data-testid="close-credit-modal"
             [disabled]="creditSaving()"
             (click)="closeCreditModal()"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-texto-suave transition-colors hover:bg-fundo hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-texto-suave transition-colors hover:bg-superficie/80 hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
           </button>
         </div>
 
-        <div class="mb-md flex items-center justify-between rounded-xl bg-fundo p-md">
-          <div>
-            <p class="text-corpo-destaque text-texto">Saldo atual</p>
-            <p class="text-legenda text-texto-suave">Disponível para compras</p>
-          </div>
-          <p class="text-valor-destaque text-sucesso">
-            {{ formatBalance(target.balanceCents) }}
-          </p>
-        </div>
-
-        <form novalidate class="flex flex-col gap-md" (ngSubmit)="submitCredit()">
-          <div class="flex flex-col gap-xs">
-            <label for="credit-amount" class="text-corpo-destaque text-texto">
-              Valor a adicionar (R$) <span class="text-perigo">*</span>
-            </label>
-            <input
-              id="credit-amount"
-              type="text"
-              name="creditAmount"
-              inputmode="decimal"
-              data-testid="input-credit-amount"
-              placeholder="0,00"
-              [ngModel]="creditAmount()"
-              (ngModelChange)="creditAmount.set($event)"
-              class="rounded-xl bg-superficie px-md py-sm text-corpo text-texto placeholder:text-texto-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
-              [class.border]="!(creditSubmitted() && creditAmountError())"
-              [class.border-2]="creditSubmitted() && creditAmountError()"
-              [class.border-perigo]="creditSubmitted() && creditAmountError()"
-              [class.border-desabilitado]="!(creditSubmitted() && creditAmountError())"
-            />
-            @if (creditSubmitted() && creditAmountError(); as message) {
-              <p class="inline-flex items-center gap-xs text-legenda text-perigo" role="alert">
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
-                <span>{{ message }}</span>
-              </p>
-            }
+        <div class="p-lg">
+          <div class="glass-card mb-md flex items-center justify-between rounded-xl p-md">
+            <div>
+              <p class="text-corpo-destaque text-texto">Saldo atual</p>
+              <p class="text-legenda text-texto-suave">Disponível para compras</p>
+            </div>
+            <p class="tnum text-valor-destaque text-sucesso">
+              {{ formatBalance(target.balanceCents) }}
+            </p>
           </div>
 
-          <div
-            class="flex items-center justify-between rounded-xl border border-desabilitado/60 bg-fundo p-md"
-          >
-            <span class="text-corpo text-texto-suave">Saldo após:</span>
-            <span
-              data-testid="credit-balance-preview"
-              class="text-corpo-destaque"
-              [class.text-sucesso]="creditPreviewBalance() !== '—'"
-              [class.text-texto-suave]="creditPreviewBalance() === '—'"
-            >
-              {{ creditPreviewBalance() }}
-            </span>
-          </div>
-
-          @if (creditSubmitError(); as message) {
-            <p class="text-legenda text-perigo" role="alert">{{ message }}</p>
-          }
-
-          <div class="mt-sm flex items-center justify-end gap-sm">
-            <button
-              type="button"
-              data-testid="cancel-credit-modal"
-              [disabled]="creditSaving()"
-              (click)="closeCreditModal()"
-              class="rounded-xl border border-desabilitado px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              data-testid="submit-credit"
-              [disabled]="creditSaving()"
-              class="rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm transition-colors hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:bg-desabilitado"
-            >
-              @if (creditSaving()) {
-                Adicionando...
-              } @else {
-                Adicionar crédito
+          <form novalidate class="flex flex-col gap-md" (ngSubmit)="submitCredit()">
+            <div class="flex flex-col gap-xs">
+              <label for="credit-amount" class="text-corpo-destaque text-texto">
+                Valor a adicionar (R$) <span class="text-perigo">*</span>
+              </label>
+              <input
+                id="credit-amount"
+                type="text"
+                name="creditAmount"
+                inputmode="decimal"
+                data-testid="input-credit-amount"
+                placeholder="0,00"
+                [ngModel]="creditAmount()"
+                (ngModelChange)="creditAmount.set($event)"
+                class="glass-input tnum rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
+                [class.border-perigo]="creditSubmitted() && creditAmountError()"
+                [class.border-2]="creditSubmitted() && creditAmountError()"
+              />
+              @if (creditSubmitted() && creditAmountError(); as message) {
+                <p class="inline-flex items-center gap-xs text-legenda text-perigo" role="alert">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+                    error
+                  </span>
+                  <span>{{ message }}</span>
+                </p>
               }
-            </button>
-          </div>
-        </form>
+            </div>
+
+            <div
+              class="flex items-center justify-between rounded-xl border border-desabilitado/50 bg-superficie/60 p-md"
+            >
+              <span class="text-corpo text-texto-suave">Saldo após:</span>
+              <span
+                data-testid="credit-balance-preview"
+                class="tnum text-corpo-destaque"
+                [class.text-sucesso]="creditPreviewBalance() !== '—'"
+                [class.text-texto-suave]="creditPreviewBalance() === '—'"
+              >
+                {{ creditPreviewBalance() }}
+              </span>
+            </div>
+
+            @if (creditSubmitError(); as message) {
+              <p class="text-legenda text-perigo" role="alert">{{ message }}</p>
+            }
+
+            <div class="mt-sm flex items-center justify-end gap-sm">
+              <button
+                type="button"
+                data-testid="cancel-credit-modal"
+                [disabled]="creditSaving()"
+                (click)="closeCreditModal()"
+                class="rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                data-testid="submit-credit"
+                [disabled]="creditSaving()"
+                class="rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:bg-desabilitado"
+              >
+                @if (creditSaving()) {
+                  Adicionando...
+                } @else {
+                  Adicionar crédito
+                }
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   }

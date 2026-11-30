@@ -89,6 +89,7 @@ export interface CreateSaleItemPayload {
 export interface PayWithCardPayload {
   token: string;
   paymentMethodId: string;
+  issuerId?: string;
   installments: number;
   identification: {
     type: string;
@@ -204,6 +205,7 @@ export class CheckoutService {
     const sanitizedPayload: PayWithCardPayload = {
       token: payload.token,
       paymentMethodId: payload.paymentMethodId,
+      ...(payload.issuerId ? { issuerId: payload.issuerId } : {}),
       installments: payload.installments,
       identification: {
         type: payload.identification.type,

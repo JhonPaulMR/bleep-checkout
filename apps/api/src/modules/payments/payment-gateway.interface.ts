@@ -10,6 +10,7 @@ export interface CreateCardPaymentInput {
   token: string;
   paymentMethodId: string;
   installments: number;
+  issuerId?: string;
   payerEmail: string;
   identification: PayerIdentification;
   externalReference: string;

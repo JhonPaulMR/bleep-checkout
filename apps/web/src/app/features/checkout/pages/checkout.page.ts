@@ -32,7 +32,7 @@ const CARD_DECLINED_MESSAGE =
   'Pagamento recusado. Tente outro cartão ou escolha outra forma de pagamento.';
 const EXTERNAL_DECLINED_MESSAGE =
   'Pagamento externo não aprovado na máquina. Tente novamente ou escolha outra forma de pagamento.';
-const DEFAULT_PAYER_EMAIL = 'operador@bleep.local';
+const DEFAULT_PAYER_EMAIL = 'comprador@bleepcheckout.com.br';
 const CARD_BRICK_CONTAINER_ID = 'card-payment-brick-container';
 
 const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
@@ -61,6 +61,7 @@ interface CompletedSaleSummaryItem {
 interface BrickFormData {
   token: string;
   payment_method_id: string;
+  issuer_id?: string | number;
   installments: number;
   payer?: {
     email?: string;
@@ -1090,9 +1091,15 @@ export class CheckoutPage implements OnInit {
     this.paymentError.set(null);
     this.declinedMessage.set(null);
 
+    const issuerId =
+      formData.issuer_id !== undefined && formData.issuer_id !== null
+        ? String(formData.issuer_id).trim()
+        : '';
+
     const payload: PayWithCardPayload = {
       token: formData.token,
       paymentMethodId: formData.payment_method_id,
+      ...(issuerId ? { issuerId } : {}),
       installments: formData.installments,
       identification: {
         type: formData.payer?.identification?.type ?? 'CPF',

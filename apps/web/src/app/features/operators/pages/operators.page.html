@@ -1,99 +1,215 @@
-<main class="min-h-screen bg-fundo p-lg">
-  <div class="mx-auto flex max-w-4xl flex-col gap-lg">
-    <h1 class="text-titulo-pagina text-texto">Operadores</h1>
+<main class="min-h-screen">
+  <div class="mx-auto flex max-w-7xl flex-col gap-lg px-lg py-xl">
+    <header class="flex flex-col gap-md md:flex-row md:items-center md:justify-between">
+      <div>
+        <h1 class="text-titulo-pagina tracking-tight text-texto">Operadores</h1>
+        <p class="mt-xs text-corpo text-texto-suave">
+          Cadastre quem opera o caixa. Cada operador entra com o próprio acesso.
+        </p>
+      </div>
 
-    <section class="rounded-lg bg-superficie p-lg shadow">
-      <h2 class="mb-md text-titulo-secao text-texto">Cadastrar operador</h2>
-
-      <form
-        novalidate
-        class="flex flex-col gap-md"
-        (submit)="submit(); $event.preventDefault()"
+      <div
+        class="glass-card inline-flex flex-wrap items-center gap-sm self-start rounded-xl px-md py-sm md:self-auto"
       >
-        <div class="flex flex-col gap-xs">
-          <label for="operator-name" class="text-corpo text-texto">Nome</label>
-          <input
-            id="operator-name"
-            type="text"
-            name="name"
-            class="rounded-md border border-desabilitado p-sm text-corpo text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
-            [ngModel]="name()"
-            (ngModelChange)="name.set($event)"
-          />
-          @if (submitted() && nameError(); as message) {
-            <span class="text-legenda text-perigo" role="alert">{{ message }}</span>
-          }
-        </div>
+        <span class="h-2 w-2 rounded-full bg-primaria" aria-hidden="true"></span>
+        <span class="text-legenda font-medium text-texto-suave">
+          Operadores cadastrados:
+          <strong class="tnum font-semibold text-texto">{{ operators().length }}</strong>
+        </span>
+        <span class="text-desabilitado" aria-hidden="true">|</span>
+        <span class="inline-flex items-center gap-1 text-legenda font-medium text-primaria">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">lock</span>
+          <span>Acesso exclusivo de Gerente</span>
+        </span>
+      </div>
+    </header>
 
-        <div class="flex flex-col gap-xs">
-          <label for="operator-email" class="text-corpo text-texto">E-mail</label>
-          <input
-            id="operator-email"
-            type="email"
-            name="email"
-            class="rounded-md border border-desabilitado p-sm text-corpo text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
-            [ngModel]="email()"
-            (ngModelChange)="email.set($event)"
-          />
-          @if (submitted() && emailError(); as message) {
-            <span class="text-legenda text-perigo" role="alert">{{ message }}</span>
-          }
-        </div>
-
-        <div class="flex flex-col gap-xs">
-          <label for="operator-password" class="text-corpo text-texto">Senha</label>
-          <input
-            id="operator-password"
-            type="password"
-            name="password"
-            class="rounded-md border border-desabilitado p-sm text-corpo text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
-            [ngModel]="password()"
-            (ngModelChange)="password.set($event)"
-          />
-          @if (submitted() && passwordError(); as message) {
-            <span class="text-legenda text-perigo" role="alert">{{ message }}</span>
-          }
-        </div>
-
-        @if (submitError(); as message) {
-          <p class="text-corpo text-perigo" role="alert">{{ message }}</p>
-        }
-
-        <div>
-          <button
-            type="submit"
-            class="rounded-md bg-primaria px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
-            [disabled]="submitting()"
+    <div class="grid grid-cols-1 items-start gap-lg lg:grid-cols-12">
+      <section class="glass-card overflow-hidden rounded-2xl lg:col-span-5">
+        <div class="h-1.5 w-full bg-gradient-to-r from-primaria via-primaria/70 to-primaria"></div>
+        <div class="flex items-start gap-sm border-b border-desabilitado/40 p-lg">
+          <div
+            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
           >
-            @if (submitting()) {
-              Cadastrando...
-            } @else {
-              Cadastrar operador
-            }
-          </button>
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">badge</span>
+          </div>
+          <div>
+            <h2 class="text-titulo-secao text-texto">Cadastrar operador</h2>
+            <p class="mt-xs text-legenda text-texto-suave">
+              Preencha os dados de acesso para o novo operador de caixa
+            </p>
+          </div>
         </div>
-      </form>
-    </section>
 
-    <section class="rounded-lg bg-superficie p-lg shadow">
-      <h2 class="mb-md text-titulo-secao text-texto">Operadores cadastrados</h2>
+        <form
+          novalidate
+          class="flex flex-col gap-md p-lg"
+          (submit)="submit(); $event.preventDefault()"
+        >
+          <div class="flex flex-col gap-xs">
+            <label for="operator-name" class="text-corpo-destaque text-texto">
+              Nome <span class="text-perigo">*</span>
+            </label>
+            <input
+              id="operator-name"
+              type="text"
+              name="name"
+              placeholder="Ex.: Mariana Silva"
+              class="glass-input rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
+              [class.border-perigo]="submitted() && nameError()"
+              [class.border-2]="submitted() && nameError()"
+              [ngModel]="name()"
+              (ngModelChange)="name.set($event)"
+            />
+            @if (submitted() && nameError(); as message) {
+              <span class="inline-flex items-center gap-xs text-legenda text-perigo" role="alert">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+                <span>{{ message }}</span>
+              </span>
+            }
+          </div>
 
-      @if (loadingList()) {
-        <p class="text-corpo text-texto-suave">Carregando operadores...</p>
-      } @else if (listError(); as message) {
-        <p class="text-corpo text-perigo" role="alert">{{ message }}</p>
-      } @else if (operators().length === 0) {
-        <p class="text-corpo text-texto-suave">Nenhum operador cadastrado ainda.</p>
-      } @else {
-        <ul class="divide-y divide-desabilitado">
-          @for (operator of operators(); track operator.id) {
-            <li class="flex flex-col gap-xs py-sm">
-              <span class="text-corpo-destaque text-texto">{{ operator.name }}</span>
-              <span class="text-legenda text-texto-suave">{{ operator.email }}</span>
-            </li>
+          <div class="flex flex-col gap-xs">
+            <label for="operator-email" class="text-corpo-destaque text-texto">
+              E-mail <span class="text-perigo">*</span>
+            </label>
+            <input
+              id="operator-email"
+              type="email"
+              name="email"
+              placeholder="operador@bleep.dev"
+              class="glass-input rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
+              [class.border-perigo]="submitted() && emailError()"
+              [class.border-2]="submitted() && emailError()"
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+            />
+            @if (submitted() && emailError(); as message) {
+              <span class="inline-flex items-center gap-xs text-legenda text-perigo" role="alert">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+                <span>{{ message }}</span>
+              </span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="operator-password" class="text-corpo-destaque text-texto">
+              Senha <span class="text-perigo">*</span>
+            </label>
+            <input
+              id="operator-password"
+              type="password"
+              name="password"
+              placeholder="••••••••"
+              class="glass-input rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
+              [class.border-perigo]="submitted() && passwordError()"
+              [class.border-2]="submitted() && passwordError()"
+              [ngModel]="password()"
+              (ngModelChange)="password.set($event)"
+            />
+            @if (submitted() && passwordError(); as message) {
+              <span class="inline-flex items-center gap-xs text-legenda text-perigo" role="alert">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+                <span>{{ message }}</span>
+              </span>
+            }
+          </div>
+
+          <div
+            class="flex items-start gap-sm rounded-xl border border-primaria/20 bg-primaria/5 p-sm text-legenda text-texto-suave"
+          >
+            <span class="material-symbols-outlined text-[18px] text-primaria" aria-hidden="true">
+              info
+            </span>
+            <p>
+              O operador cadastrado terá acesso imediato às rotinas de abertura, venda e fechamento
+              do caixa no PDV.
+            </p>
+          </div>
+
+          @if (submitError(); as message) {
+            <p
+              class="inline-flex items-center gap-xs rounded-xl bg-perigo/10 px-md py-sm text-legenda font-medium text-perigo"
+              role="alert"
+            >
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+              <span>{{ message }}</span>
+            </p>
           }
-        </ul>
-      }
-    </section>
+
+          <div class="pt-xs">
+            <button
+              type="submit"
+              class="inline-flex w-full items-center justify-center gap-xs rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave"
+              [disabled]="submitting()"
+            >
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                person_add
+              </span>
+              @if (submitting()) {
+                <span>Cadastrando...</span>
+              } @else {
+                <span>Cadastrar operador</span>
+              }
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="glass-panel overflow-hidden rounded-2xl lg:col-span-7">
+        <div
+          class="flex items-center justify-between border-b border-desabilitado/40 bg-superficie/40 px-lg py-md"
+        >
+          <h2 class="text-titulo-secao text-texto">Operadores cadastrados</h2>
+          <span
+            class="tnum inline-flex rounded-full bg-primaria/10 px-sm py-xs text-legenda font-semibold text-primaria"
+          >
+            {{ operators().length }}
+          </span>
+        </div>
+
+        @if (loadingList()) {
+          <p class="p-xl text-center text-corpo text-texto-suave">Carregando operadores...</p>
+        } @else if (listError(); as message) {
+          <p class="p-lg text-corpo text-perigo" role="alert">{{ message }}</p>
+        } @else if (operators().length === 0) {
+          <p class="p-xl text-center text-corpo text-texto-suave">
+            Nenhum operador cadastrado ainda.
+          </p>
+        } @else {
+          <ul class="divide-y divide-desabilitado/40">
+            @for (operator of operators(); track operator.id) {
+              <li
+                class="flex flex-col justify-between gap-sm px-lg py-md transition-colors hover:bg-primaria/5 sm:flex-row sm:items-center"
+              >
+                <div class="flex items-center gap-sm">
+                  <span
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primaria/10 text-corpo-sm font-semibold text-primaria"
+                    aria-hidden="true"
+                  >
+                    {{ operator.name.slice(0, 2).toUpperCase() }}
+                  </span>
+                  <div class="flex flex-col">
+                    <span class="text-corpo-destaque text-texto">{{ operator.name }}</span>
+                    <span class="font-mono text-legenda text-texto-suave">
+                      {{ operator.email }}
+                    </span>
+                  </div>
+                </div>
+
+                <span
+                  class="inline-flex w-fit items-center gap-1.5 rounded-full border border-primaria/20 bg-primaria/10 px-sm py-xs text-legenda font-medium text-primaria"
+                >
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
+                    badge
+                  </span>
+                  <span>Operador de caixa</span>
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
   </div>
 </main>

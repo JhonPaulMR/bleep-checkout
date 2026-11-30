@@ -261,7 +261,7 @@ describe('CheckoutPage', () => {
       expect.objectContaining({
         initialization: {
           amount: 25,
-          payer: { email: 'operador@bleep.local' },
+          payer: { email: 'comprador@bleepcheckout.com.br' },
         },
       }),
     );
@@ -299,6 +299,7 @@ describe('CheckoutPage', () => {
     await capturedBrickConfig!.callbacks.onSubmit({
       token: 'tok_approved',
       payment_method_id: 'master',
+      issuer_id: 24,
       installments: 1,
       transaction_amount: 0.01,
       payer: {
@@ -312,6 +313,7 @@ describe('CheckoutPage', () => {
     expect(payWithCardSpy).toHaveBeenCalledWith('sale-1', {
       token: 'tok_approved',
       paymentMethodId: 'master',
+      issuerId: '24',
       installments: 1,
       identification: { type: 'CPF', number: '19119119100' },
       payerEmail: 'comprador@sandbox.test',
@@ -632,7 +634,7 @@ describe('CheckoutPage', () => {
 
     expect(el.textContent).toContain('Terminal 01 · Operador: João Operador');
     expect(el.textContent).toContain('API conectada');
-    expect(el.textContent).toContain('Leitor USB pronto');
+    expect(el.textContent).not.toContain('Leitor USB pronto');
     expect(el.querySelector('[data-testid="open-search-modal"]')).not.toBeNull();
 
     const input = el.querySelector<HTMLInputElement>('[data-testid="barcode-input"]')!;

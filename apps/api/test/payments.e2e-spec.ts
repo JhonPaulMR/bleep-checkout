@@ -264,7 +264,7 @@ describe('Pagamentos — /payments/config, /sales/:id/payments/card e /sales/:id
           transactionAmount: 51.8,
           externalReference: sale.id,
           idempotencyKey: payment.id,
-          payerEmail: process.env.SEED_OPERATOR_EMAIL,
+          payerEmail: 'comprador@bleepcheckout.com.br',
         }),
       );
 
@@ -518,7 +518,7 @@ describe('Pagamentos — /payments/config, /sales/:id/payments/card e /sales/:id
           transactionAmount: 39.8,
           externalReference: sale.id,
           idempotencyKey: payment.id,
-          payerEmail: process.env.SEED_OPERATOR_EMAIL,
+          payerEmail: 'comprador@bleepcheckout.com.br',
         }),
       );
 

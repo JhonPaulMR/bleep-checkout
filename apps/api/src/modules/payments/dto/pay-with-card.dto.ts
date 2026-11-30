@@ -51,4 +51,9 @@ export class PayWithCardDto {
   @IsOptional()
   @IsEmail()
   payerEmail?: string;
+
+  @ApiPropertyOptional({ example: '24' })
+  @IsOptional()
+  @IsString()
+  issuerId?: string;
 }

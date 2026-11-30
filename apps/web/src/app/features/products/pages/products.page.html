@@ -1,8 +1,8 @@
-<main class="min-h-screen bg-fundo">
+<main class="min-h-screen">
   <div class="mx-auto max-w-7xl px-lg py-xl">
     <header class="mb-lg flex flex-col gap-md sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 class="text-titulo-pagina text-texto">Produtos</h1>
+        <h1 class="text-titulo-pagina tracking-tight text-texto">Produtos</h1>
         <p class="mt-xs text-corpo text-texto-suave">
           Cadastre produtos com nome, código de barras e preço para vendê-los no caixa
         </p>
@@ -12,68 +12,73 @@
         type="button"
         data-testid="open-new-product-modal"
         (click)="openModal()"
-        class="inline-flex items-center justify-center gap-xs rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm transition-colors hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+        class="inline-flex items-center justify-center gap-xs rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
       >
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
-        <span>+ Novo Produto</span>
+        <span>Novo Produto</span>
       </button>
     </header>
 
     <section aria-label="Resumo do catálogo" class="mb-lg grid grid-cols-1 gap-md sm:grid-cols-2">
-      <div
-        class="flex items-center justify-between rounded-2xl border border-desabilitado/60 bg-superficie p-lg shadow-sm"
-      >
+      <div class="glass-card flex items-center justify-between rounded-2xl p-lg">
         <div>
-          <p class="text-legenda text-texto-suave">Produtos ativos</p>
-          <p data-testid="active-products-count" class="mt-xs text-valor-destaque text-texto">
+          <p class="text-legenda font-semibold uppercase tracking-wider text-texto-suave">
+            Produtos ativos
+          </p>
+          <p data-testid="active-products-count" class="tnum mt-xs text-valor-destaque text-texto">
             {{ activeProductsCount() }}
           </p>
         </div>
         <div
           class="flex h-12 w-12 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
         >
-          <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">inventory_2</span>
         </div>
       </div>
 
-      <div
-        class="flex items-center justify-between rounded-2xl border border-desabilitado/60 bg-superficie p-lg shadow-sm"
-      >
+      <div class="glass-card flex items-center justify-between rounded-2xl p-lg">
         <div>
-          <p class="text-legenda text-texto-suave">Códigos de barras duplicados</p>
-          <p data-testid="duplicate-barcodes-count" class="mt-xs text-valor-destaque text-texto">
+          <p class="text-legenda font-semibold uppercase tracking-wider text-texto-suave">
+            Códigos de barras duplicados
+          </p>
+          <p
+            data-testid="duplicate-barcodes-count"
+            class="tnum mt-xs text-valor-destaque text-texto"
+          >
             0
           </p>
         </div>
         <div
           class="flex h-12 w-12 items-center justify-center rounded-xl bg-sucesso/10 text-sucesso"
         >
-          <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">check_circle</span>
         </div>
       </div>
     </section>
 
-    <section
-      aria-label="Busca de produtos"
-      class="mb-lg flex items-center gap-sm rounded-2xl border border-desabilitado/60 bg-superficie p-sm shadow-sm"
-    >
-      <span class="material-symbols-outlined pl-xs text-texto-suave" aria-hidden="true">
-        search
-      </span>
-      <input
-        type="text"
-        name="searchTerm"
-        placeholder="Buscar por código ou nome..."
-        aria-label="Buscar por código ou nome"
-        class="w-full bg-transparent py-xs pr-sm text-corpo text-texto placeholder:text-texto-suave focus-visible:outline-none"
-        [ngModel]="searchTerm()"
-        (ngModelChange)="searchTerm.set($event)"
-      />
+    <section aria-label="Busca de produtos" class="glass-panel mb-lg rounded-2xl p-sm">
+      <div class="relative flex w-full items-center">
+        <span
+          class="material-symbols-outlined pointer-events-none absolute left-3 text-[20px] text-texto-suave"
+          aria-hidden="true"
+        >
+          search
+        </span>
+        <input
+          type="text"
+          name="searchTerm"
+          placeholder="Buscar por código ou nome..."
+          aria-label="Buscar por código ou nome"
+          class="glass-input w-full rounded-xl py-sm pl-10 pr-md text-corpo text-texto placeholder:text-texto-suave"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+        />
+      </div>
     </section>
 
     <section
       aria-label="Catálogo de produtos"
-      class="overflow-hidden rounded-2xl border border-desabilitado/60 bg-superficie shadow-sm"
+      class="glass-panel mb-xl overflow-hidden rounded-2xl"
     >
       @if (loading()) {
         <p class="p-xl text-center text-corpo text-texto-suave">Carregando produtos...</p>
@@ -90,47 +95,61 @@
       } @else {
         <div class="overflow-x-auto">
           <table class="w-full border-collapse text-left">
-            <thead class="border-b border-desabilitado/60 bg-fundo/60">
+            <thead class="border-b border-desabilitado/40 bg-superficie/40">
               <tr>
-                <th class="px-lg py-md text-legenda font-semibold text-texto-suave">
+                <th
+                  class="px-lg py-md text-legenda font-semibold uppercase tracking-wider text-texto-suave"
+                >
                   Código de barras
                 </th>
-                <th class="px-lg py-md text-legenda font-semibold text-texto-suave">Produto</th>
-                <th class="px-lg py-md text-right text-legenda font-semibold text-texto-suave">
+                <th
+                  class="px-lg py-md text-legenda font-semibold uppercase tracking-wider text-texto-suave"
+                >
+                  Produto
+                </th>
+                <th
+                  class="px-lg py-md text-right text-legenda font-semibold uppercase tracking-wider text-texto-suave"
+                >
                   Preço unitário
                 </th>
-                <th class="px-lg py-md text-center text-legenda font-semibold text-texto-suave">
+                <th
+                  class="px-lg py-md text-center text-legenda font-semibold uppercase tracking-wider text-texto-suave"
+                >
                   Status
                 </th>
-                <th class="px-lg py-md text-right text-legenda font-semibold text-texto-suave">
+                <th
+                  class="px-lg py-md text-right text-legenda font-semibold uppercase tracking-wider text-texto-suave"
+                >
                   Ações
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-desabilitado/60">
+            <tbody class="divide-y divide-desabilitado/40">
               @for (product of filteredProducts(); track product.id) {
-                <tr class="transition-colors hover:bg-fundo/40">
-                  <td class="px-lg py-md font-mono text-corpo text-texto-suave">
+                <tr class="transition-colors hover:bg-primaria/5">
+                  <td class="tnum px-lg py-md font-mono text-corpo text-texto-suave">
                     {{ product.barcode }}
                   </td>
                   <td class="px-lg py-md text-corpo font-semibold text-texto">
                     {{ product.name }}
                   </td>
-                  <td class="px-lg py-md text-right text-corpo-destaque text-texto">
+                  <td class="tnum px-lg py-md text-right text-corpo-destaque text-texto">
                     {{ formatPrice(product.priceCents) }}
                   </td>
                   <td class="px-lg py-md text-center">
                     @if (product.active) {
                       <span
-                        class="inline-flex rounded-full bg-sucesso/10 px-sm py-xs text-legenda font-semibold text-sucesso"
+                        class="inline-flex items-center gap-1.5 rounded-full bg-sucesso/10 px-sm py-xs text-legenda font-semibold text-sucesso"
                       >
-                        Disponível
+                        <span class="h-1.5 w-1.5 rounded-full bg-sucesso" aria-hidden="true"></span>
+                        <span>Disponível</span>
                       </span>
                     } @else {
                       <span
-                        class="inline-flex rounded-full bg-perigo/10 px-sm py-xs text-legenda font-semibold text-perigo"
+                        class="inline-flex items-center gap-1.5 rounded-full bg-perigo/10 px-sm py-xs text-legenda font-semibold text-perigo"
                       >
-                        Desativado
+                        <span class="h-1.5 w-1.5 rounded-full bg-perigo" aria-hidden="true"></span>
+                        <span>Desativado</span>
                       </span>
                     }
                   </td>
@@ -141,7 +160,7 @@
                         data-testid="edit-product-btn"
                         aria-label="Editar produto"
                         (click)="openEditModal(product)"
-                        class="inline-flex items-center gap-xs rounded-lg border border-primaria px-sm py-xs text-legenda font-semibold text-primaria transition-colors hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+                        class="inline-flex items-center gap-xs rounded-lg border border-primaria/30 bg-superficie/60 px-sm py-xs text-legenda font-semibold text-primaria transition-colors hover:bg-primaria/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
                       >
                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
                           edit
@@ -154,7 +173,7 @@
                         [disabled]="!product.active"
                         aria-label="Desativar produto"
                         (click)="openDeactivateConfirm(product)"
-                        class="inline-flex items-center gap-xs rounded-lg border border-perigo px-sm py-xs text-legenda font-semibold text-perigo transition-colors hover:bg-perigo/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:cursor-not-allowed disabled:border-desabilitado disabled:text-texto-suave disabled:opacity-50 disabled:hover:bg-transparent"
+                        class="inline-flex items-center gap-xs rounded-lg border border-perigo/30 bg-superficie/60 px-sm py-xs text-legenda font-semibold text-perigo transition-colors hover:bg-perigo/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:cursor-not-allowed disabled:border-desabilitado disabled:bg-transparent disabled:text-texto-suave disabled:opacity-50 disabled:hover:bg-transparent"
                       >
                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
                           block
@@ -180,10 +199,10 @@
       data-testid="product-modal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
     >
-      <div
-        class="w-full max-w-lg rounded-2xl border border-desabilitado/60 bg-superficie p-lg shadow-xl"
-      >
-        <div class="mb-lg flex items-start justify-between gap-md">
+      <div class="glass-modal w-full max-w-lg overflow-hidden rounded-2xl">
+        <div
+          class="flex items-start justify-between gap-md border-b border-desabilitado/40 px-lg py-md"
+        >
           <div>
             <h2 id="product-modal-title" class="text-titulo-secao text-texto">
               @if (isEditing()) {
@@ -206,13 +225,13 @@
             data-testid="close-product-modal"
             [disabled]="saving()"
             (click)="closeModal()"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-texto-suave transition-colors hover:bg-fundo hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-texto-suave transition-colors hover:bg-superficie/80 hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
           </button>
         </div>
 
-        <form novalidate class="flex flex-col gap-md" (ngSubmit)="submit()">
+        <form novalidate class="flex flex-col gap-md p-lg" (ngSubmit)="submit()">
           <div class="flex flex-col gap-xs">
             <label for="product-name" class="text-corpo-destaque text-texto">
               Nome do Produto <span class="text-perigo">*</span>
@@ -225,9 +244,9 @@
               placeholder="Ex.: Café Torrado 500g"
               [ngModel]="name()"
               (ngModelChange)="name.set($event)"
-              class="rounded-xl border px-md py-sm text-corpo text-texto placeholder:text-texto-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+              class="glass-input rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
               [class.border-perigo]="submitted() && nameError()"
-              [class.border-desabilitado]="!(submitted() && nameError())"
+              [class.border-2]="submitted() && nameError()"
             />
             @if (submitted() && nameError(); as message) {
               <p class="text-legenda text-perigo" role="alert">{{ message }}</p>
@@ -243,7 +262,10 @@
                 <span
                   class="inline-flex items-center gap-xs rounded-full bg-sucesso/10 px-sm py-xs text-legenda font-semibold text-sucesso"
                 >
-                  EAN válido
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">
+                    check_circle
+                  </span>
+                  <span>EAN válido</span>
                 </span>
               }
             </div>
@@ -257,11 +279,9 @@
               placeholder="0000000000000"
               [ngModel]="barcode()"
               (ngModelChange)="onBarcodeChange($event)"
-              class="rounded-xl px-md py-sm font-mono text-corpo text-texto placeholder:text-texto-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
-              [class.border]="!(barcodeConflictError() || (submitted() && barcodeError()))"
-              [class.border-2]="barcodeConflictError() || (submitted() && barcodeError())"
+              class="glass-input tnum rounded-xl px-md py-sm font-mono text-corpo text-texto placeholder:text-texto-suave"
               [class.border-perigo]="barcodeConflictError() || (submitted() && barcodeError())"
-              [class.border-desabilitado]="!(barcodeConflictError() || (submitted() && barcodeError()))"
+              [class.border-2]="barcodeConflictError() || (submitted() && barcodeError())"
             />
             @if (barcodeConflictError(); as message) {
               <p class="inline-flex items-center gap-xs text-legenda text-perigo" role="alert">
@@ -281,11 +301,11 @@
               Preço unitário (R$) <span class="text-perigo">*</span>
             </label>
             <div
-              class="flex items-center rounded-xl border bg-superficie focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primaria"
+              class="glass-input flex items-center rounded-xl focus-within:border-primaria focus-within:bg-superficie focus-within:ring-4 focus-within:ring-primaria/10"
               [class.border-perigo]="submitted() && priceError()"
-              [class.border-desabilitado]="!(submitted() && priceError())"
+              [class.border-2]="submitted() && priceError()"
             >
-              <span class="pl-md text-corpo text-texto-suave">R$</span>
+              <span class="pl-md text-corpo font-medium text-texto-suave">R$</span>
               <input
                 id="product-price"
                 type="text"
@@ -295,7 +315,7 @@
                 placeholder="0,00"
                 [ngModel]="price()"
                 (ngModelChange)="price.set($event)"
-                class="w-full bg-transparent px-sm py-sm text-corpo text-texto placeholder:text-texto-suave focus-visible:outline-none"
+                class="tnum w-full bg-transparent px-sm py-sm text-corpo text-texto placeholder:text-texto-suave focus-visible:outline-none"
               />
             </div>
             @if (submitted() && priceError(); as message) {
@@ -304,7 +324,7 @@
           </div>
 
           <div
-            class="flex items-start gap-sm rounded-xl border border-desabilitado/60 bg-fundo p-sm text-legenda text-texto-suave"
+            class="flex items-start gap-sm rounded-xl border border-primaria/20 bg-primaria/5 p-sm text-legenda text-texto-suave"
           >
             <span class="material-symbols-outlined text-[18px] text-primaria" aria-hidden="true">
               info
@@ -330,7 +350,7 @@
               data-testid="cancel-product-modal"
               [disabled]="saving()"
               (click)="closeModal()"
-              class="rounded-xl border border-desabilitado px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+              class="rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancelar
             </button>
@@ -338,7 +358,7 @@
               type="submit"
               data-testid="submit-product"
               [disabled]="saving()"
-              class="rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm transition-colors hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:bg-desabilitado"
+              class="rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:bg-desabilitado"
             >
               @if (saving()) {
                 Salvando...
@@ -362,11 +382,13 @@
       data-testid="deactivate-product-modal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
     >
-      <div
-        class="flex w-full max-w-md flex-col gap-md rounded-2xl border border-desabilitado/60 bg-superficie p-lg shadow-xl"
-      >
-        <div class="flex items-start gap-sm border-b border-desabilitado/60 pb-md">
-          <span class="material-symbols-outlined text-perigo" aria-hidden="true">block</span>
+      <div class="glass-modal flex w-full max-w-md flex-col gap-md rounded-2xl p-lg">
+        <div class="flex items-start gap-sm border-b border-desabilitado/40 pb-md">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-perigo/10 text-perigo"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">block</span>
+          </div>
           <div>
             <h2 id="deactivate-product-modal-title" class="text-titulo-secao text-texto">
               Desativar produto?
@@ -391,7 +413,7 @@
             data-testid="cancel-deactivate-btn"
             [disabled]="deactivating()"
             (click)="closeDeactivateConfirm()"
-            class="rounded-xl border border-desabilitado px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+            class="rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
           >
             Voltar
           </button>
@@ -400,7 +422,7 @@
             data-testid="confirm-deactivate-btn"
             [disabled]="deactivating()"
             (click)="confirmDeactivate()"
-            class="rounded-xl bg-perigo px-lg py-sm text-corpo-destaque text-superficie shadow-sm transition-colors hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave"
+            class="rounded-xl bg-perigo px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-perigo/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave"
           >
             @if (deactivating()) {
               Desativando...

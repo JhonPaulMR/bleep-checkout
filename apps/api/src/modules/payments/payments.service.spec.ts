@@ -11,7 +11,10 @@ import {
 } from '../../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { PaymentGateway } from './payment-gateway.interface.js';
-import { PaymentsService } from './payments.service.js';
+import {
+  PaymentsService,
+  resolveGatewayPayerEmail,
+} from './payments.service.js';
 
 describe('PaymentsService', () => {
   let prisma: {
@@ -166,7 +169,7 @@ describe('PaymentsService', () => {
         token: 'card-token-123',
         paymentMethodId: 'master',
         installments: 1,
-        payerEmail: 'operador@bleep.local',
+        payerEmail: 'comprador@bleepcheckout.com.br',
         identification: { type: 'CPF', number: '19119119100' },
         externalReference: 'sale-1',
         idempotencyKey: 'pay-1',
@@ -229,6 +232,47 @@ describe('PaymentsService', () => {
       expect(gateway.createCardPayment).toHaveBeenCalledWith(
         expect.objectContaining({
           payerEmail: 'cliente@sandbox.test',
+        }),
+      );
+    });
+
+    it('normaliza payerEmail .local do DTO e propaga issuerId para o gateway', async () => {
+      prisma.sale.findUnique.mockResolvedValue(baseSale);
+      prisma.payment.create.mockResolvedValue({
+        id: 'pay-issuer',
+        saleId: 'sale-1',
+        method: PaymentMethod.CARD,
+        status: PaymentStatus.PENDING,
+        amountCents: 3580,
+        gatewayPaymentId: null,
+      });
+      gateway.createCardPayment.mockResolvedValue({
+        id: 'mp-1003',
+        status: 'approved',
+        transactionAmount: 35.8,
+        externalReference: 'sale-1',
+      });
+      prisma.payment.update.mockResolvedValue({
+        id: 'pay-issuer',
+        status: PaymentStatus.APPROVED,
+        gatewayPaymentId: 'mp-1003',
+      });
+      prisma.sale.update.mockResolvedValue({
+        id: 'sale-1',
+        status: SaleStatus.COMPLETED,
+        completedAt: new Date(),
+      });
+
+      await service.payWithCard(
+        'sale-1',
+        { ...baseDto, payerEmail: 'operador@bleep.local', issuerId: '24' },
+        'op-1',
+      );
+
+      expect(gateway.createCardPayment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          payerEmail: 'comprador@bleepcheckout.com.br',
+          issuerId: '24',
         }),
       );
     });
@@ -436,7 +480,7 @@ describe('PaymentsService', () => {
       });
       expect(gateway.createPixPayment).toHaveBeenCalledWith({
         transactionAmount: 35.8,
-        payerEmail: 'operador@bleep.local',
+        payerEmail: 'comprador@bleepcheckout.com.br',
         externalReference: 'sale-1',
         idempotencyKey: 'pay-pix-1',
         description: 'Venda #10',
@@ -462,6 +506,44 @@ describe('PaymentsService', () => {
       });
       expect(result.sale.status).not.toBe(SaleStatus.COMPLETED);
       expect(result.sale.completedAt).toBeNull();
+    });
+
+    it('preserva e-mail válido do operador ao gerar PIX', async () => {
+      prisma.sale.findUnique.mockResolvedValue({
+        ...baseSale,
+        operator: { email: 'caixa@loja.com.br' },
+      });
+      prisma.payment.create.mockResolvedValue({
+        id: 'pay-pix-valid',
+        saleId: 'sale-1',
+        method: PaymentMethod.PIX,
+        status: PaymentStatus.PENDING,
+        amountCents: 3580,
+        gatewayPaymentId: null,
+        qrCode: null,
+        qrCodeBase64: null,
+      });
+      gateway.createPixPayment.mockResolvedValue({
+        id: 'mp-pix-1002',
+        status: 'pending',
+        transactionAmount: 35.8,
+        externalReference: 'sale-1',
+        qrCode: 'qr',
+        qrCodeBase64: 'base64',
+      });
+      prisma.payment.update.mockResolvedValue({ id: 'pay-pix-valid' });
+      prisma.sale.update.mockResolvedValue({
+        ...baseSale,
+        status: SaleStatus.PENDING,
+      });
+
+      await service.payWithPix('sale-1', 'op-1');
+
+      expect(gateway.createPixPayment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          payerEmail: 'caixa@loja.com.br',
+        }),
+      );
     });
 
     it('rejeita com NotFoundException quando a venda não existe', async () => {
@@ -936,5 +1018,22 @@ describe('PaymentsService', () => {
       );
       expect(prisma.payment.create).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('resolveGatewayPayerEmail', () => {
+  it.each([
+    [undefined, 'comprador@bleepcheckout.com.br'],
+    [null, 'comprador@bleepcheckout.com.br'],
+    ['', 'comprador@bleepcheckout.com.br'],
+    ['   ', 'comprador@bleepcheckout.com.br'],
+    ['operador@teste.local', 'comprador@bleepcheckout.com.br'],
+    ['operador@bleep.LOCAL', 'comprador@bleepcheckout.com.br'],
+    ['operador@localhost', 'comprador@bleepcheckout.com.br'],
+    ['sem-arroba.com', 'comprador@bleepcheckout.com.br'],
+    ['cliente@sandbox.test', 'cliente@sandbox.test'],
+    ['  vendas@empresa.com.br  ', 'vendas@empresa.com.br'],
+  ])('normaliza %s para %s', (input, expected) => {
+    expect(resolveGatewayPayerEmail(input)).toBe(expected);
   });
 });
