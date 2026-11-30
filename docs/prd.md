@@ -73,9 +73,9 @@ Essas relações representam o núcleo do domínio sem definir banco, endpoints 
 
 **Critérios de aceite:**
 
-- [ ] **Dado** que o produto possui as informações obrigatórias, **quando** o operador concluir o cadastro, **então** o produto passa a estar disponível para busca e inclusão em vendas.
-- [ ] **Dado** que o código de barras informado já pertence a outro produto, **quando** o operador tentar cadastrar o produto, **então** o cadastro é recusado e nenhum produto duplicado é criado.
-- [ ] **Dado** que uma informação obrigatória está ausente, **quando** o operador tentar concluir o cadastro, **então** o sistema informa o problema e mantém o cadastro sem concluir.
+- [ ] **Dado** que o produto possui as informações obrigatórias, **quando** o gerente concluir o cadastro, **então** o produto passa a estar disponível para busca e inclusão em vendas.
+- [ ] **Dado** que o código de barras informado já pertence a outro produto, **quando** o gerente tentar cadastrar o produto, **então** o cadastro é recusado e nenhum produto duplicado é criado.
+- [ ] **Dado** que uma informação obrigatória está ausente, **quando** o gerente tentar concluir o cadastro, **então** o sistema informa o problema e mantém o cadastro sem concluir.
 
 **Regras relacionadas:** RN01, RN02, RN13
 
@@ -85,8 +85,8 @@ Essas relações representam o núcleo do domínio sem definir banco, endpoints 
 
 **Critérios de aceite:**
 
-- [ ] **Dado** que o cliente foi informado com seus dados obrigatórios e um saldo inicial válido, **quando** o operador concluir o cadastro, **então** o cliente fica disponível para seleção em uma venda e seu crédito fica registrado.
-- [ ] **Dado** que o saldo inicial informado é negativo, **quando** o operador tentar concluir o cadastro, **então** o sistema rejeita o cadastro e não cria um saldo negativo.
+- [ ] **Dado** que o cliente foi informado com seus dados obrigatórios e um saldo inicial válido, **quando** o gerente concluir o cadastro, **então** o cliente fica disponível para seleção em uma venda e seu crédito fica registrado.
+- [ ] **Dado** que o saldo inicial informado é negativo, **quando** o gerente tentar concluir o cadastro, **então** o sistema rejeita o cadastro e não cria um saldo negativo.
 - [ ] **Dado** que o operador tente pagar uma venda com crédito sem selecionar um cliente, **quando** confirmar essa forma de pagamento, **então** o sistema não conclui o pagamento e solicita a identificação do cliente.
 
 - [ ] **Dado** que o CPF informado já pertence a outro cliente, **quando** o gerente tentar concluir o cadastro, **então** o cadastro é recusado e nenhum cliente duplicado é criado.
@@ -219,7 +219,7 @@ Essas relações representam o núcleo do domínio sem definir banco, endpoints 
 
 **Regras relacionadas:** RN03, RN13, RN15
 
-### US13 — Editar ou desativar produto · `Should Have` · `M` · Status: `🟡 Ready`
+### US13 — Editar ou desativar produto · `Should Have` · `M` · Status: `🟢 Live`
 
 **Como** gerente, **eu quero** editar ou desativar um produto cadastrado **para que** o catálogo do caixa reflita os preços e itens atuais.
 
@@ -302,3 +302,4 @@ Essas relações representam o núcleo do domínio sem definir banco, endpoints 
 | 26/11/2026 | 1.1.5 | US12 (Adicionar crédito ao cliente — API `POST /customers/:id/credits` com transação `TOP_UP` e modal de recarga na tela de Clientes) passa a 🟢 Live, implementada na Issue #13. |
 | 26/11/2026 | 1.1.6 | US03 (Montar venda no simulador de caixa — `GET /products/barcode/:barcode`, `?search=` e PDV fiel a `caixa.html`/`busca.html`) passa a 🟢 Live, implementada na Issue #4. |
 | 26/11/2026 | 1.1.7 | US04 (Inserir quantidade de produtos na venda — seletor "Nº de unidades [F2]" no caixa e no modal de busca por nome) passa a 🟢 Live, implementada na Issue #5. |
+| 30/11/2026 | 1.1.8 | US13 (Editar ou desativar produto — `PATCH /products/:id`, `PATCH /products/:id/deactivate` e ações na tela de Produtos) passa a 🟢 Live (Issue #14); corrigido ator `"operador"` → `"gerente"` nos critérios da US01 e US02 (Issue #22). |
