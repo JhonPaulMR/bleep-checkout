@@ -14,5 +14,6 @@
 | #6 | [006-registrar-pagamento-externo-de-credito-ou-debito](006-registrar-pagamento-externo-de-credito-ou-debito/spec.md) | implementada | US07 — Registrar pagamento externo de crédito ou débito |
 | #8 | [008-concluir-ou-cancelar-uma-venda](008-concluir-ou-cancelar-uma-venda/spec.md) | implementada | US08 — Concluir ou cancelar uma venda |
 | #12 | [012-retomar-ou-cancelar-venda-pendente](012-retomar-ou-cancelar-venda-pendente/spec.md) | implementada | US11 — Retomar ou cancelar venda pendente |
+| #14 | [014-editar-ou-desativar-produto](014-editar-ou-desativar-produto/spec.md) | rascunho | US13 — Editar ou desativar produto |
 
 Estados: `rascunho` · `aprovada` · `implementada` · `bloqueada`
