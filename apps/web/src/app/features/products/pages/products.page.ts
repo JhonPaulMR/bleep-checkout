@@ -3,6 +3,8 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Product, ProductsService } from '../data/products.service';
 
+const NETWORK_ERROR_MESSAGE = 'Não foi possível conectar. Tente novamente.';
+
 const BRL_FORMATTER = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
@@ -19,10 +21,30 @@ function parsePriceToCents(raw: string): number | null {
   return Math.round(numeric * 100);
 }
 
+function formatPriceInput(priceCents: number): string {
+  return (priceCents / 100).toFixed(2).replace('.', ',');
+}
+
+function extractApiErrorMessage(err: unknown): string {
+  if (err instanceof HttpErrorResponse && err.status !== 0) {
+    const body = err.error as { message?: unknown } | null;
+    if (typeof body?.message === 'string' && body.message.trim() !== '') {
+      return body.message;
+    }
+    if (Array.isArray(body?.message) && body.message.length > 0) {
+      return body.message.join(' ');
+    }
+  }
+  return NETWORK_ERROR_MESSAGE;
+}
+
 @Component({
   selector: 'app-products-page',
   imports: [FormsModule],
   templateUrl: './products.page.html',
+  host: {
+    '(window:keydown)': 'onWindowKeydown($event)',
+  },
 })
 export class ProductsPage implements OnInit {
   private readonly productsService = inject(ProductsService);
@@ -33,6 +55,8 @@ export class ProductsPage implements OnInit {
   protected readonly searchTerm = signal('');
 
   protected readonly modalOpen = signal(false);
+  protected readonly editingProduct = signal<Product | null>(null);
+  protected readonly isEditing = computed(() => this.editingProduct() !== null);
   protected readonly name = signal('');
   protected readonly barcode = signal('');
   protected readonly price = signal('');
@@ -40,6 +64,10 @@ export class ProductsPage implements OnInit {
   protected readonly saving = signal(false);
   protected readonly submitError = signal<string | null>(null);
   protected readonly barcodeConflictError = signal<string | null>(null);
+
+  protected readonly deactivateTarget = signal<Product | null>(null);
+  protected readonly deactivating = signal(false);
+  protected readonly deactivateError = signal<string | null>(null);
 
   protected readonly nameError = computed(() =>
     this.name().trim() === '' ? 'Informe o nome do produto.' : null,
@@ -76,9 +104,6 @@ export class ProductsPage implements OnInit {
     );
   });
 
-  // TODO #14: edição e desativação de produtos entram na US13
-  protected readonly actionsDisabled = true;
-
   ngOnInit(): void {
     this.listError.set(null);
     this.productsService.list().subscribe({
@@ -90,7 +115,7 @@ export class ProductsPage implements OnInit {
       error: (err: unknown) => {
         this.loading.set(false);
         if (err instanceof HttpErrorResponse && err.status === 401) return;
-        this.listError.set('Não foi possível conectar. Tente novamente.');
+        this.listError.set(NETWORK_ERROR_MESSAGE);
       },
     });
   }
@@ -100,12 +125,24 @@ export class ProductsPage implements OnInit {
   }
 
   protected openModal(): void {
+    this.editingProduct.set(null);
     this.resetForm();
     this.modalOpen.set(true);
   }
 
-  protected closeModal(): void {
+  protected openEditModal(product: Product): void {
     this.resetForm();
+    this.editingProduct.set(product);
+    this.name.set(product.name);
+    this.barcode.set(product.barcode);
+    this.price.set(formatPriceInput(product.priceCents));
+    this.modalOpen.set(true);
+  }
+
+  protected closeModal(): void {
+    if (this.saving()) return;
+    this.resetForm();
+    this.editingProduct.set(null);
     this.modalOpen.set(false);
   }
 
@@ -129,40 +166,97 @@ export class ProductsPage implements OnInit {
     this.barcodeConflictError.set(null);
     this.saving.set(true);
 
-    this.productsService
-      .create({
-        name: this.name().trim(),
-        barcode: this.barcode().trim(),
-        priceCents,
-      })
-      .subscribe({
-        next: (created) => {
-          this.products.update((current) =>
-            [...current, created].sort((a, b) => a.name.localeCompare(b.name)),
-          );
-          this.saving.set(false);
-          this.closeModal();
-        },
-        error: (err: unknown) => {
-          this.saving.set(false);
-          if (err instanceof HttpErrorResponse) {
-            if (err.status === 401) {
-              return;
-            }
-            if (err.status === 409) {
-              const apiMessage = (err.error as { message?: unknown } | null)?.message;
-              this.barcodeConflictError.set(
-                typeof apiMessage === 'string'
-                  ? apiMessage
-                  : 'Já existe um produto com este código de barras.',
-              );
-              this.submitError.set(null);
-              return;
-            }
+    const payload = {
+      name: this.name().trim(),
+      barcode: this.barcode().trim(),
+      priceCents,
+    };
+    const editing = this.editingProduct();
+
+    const request$ = editing
+      ? this.productsService.update(editing.id, payload)
+      : this.productsService.create(payload);
+
+    request$.subscribe({
+      next: (saved) => {
+        this.products.update((current) => {
+          const nextList = editing
+            ? current.map((item) => (item.id === saved.id ? saved : item))
+            : [...current, saved];
+          return nextList.sort((a, b) => a.name.localeCompare(b.name));
+        });
+        this.saving.set(false);
+        this.closeModal();
+      },
+      error: (err: unknown) => {
+        this.saving.set(false);
+        if (err instanceof HttpErrorResponse) {
+          if (err.status === 401) {
+            return;
           }
-          this.submitError.set('Não foi possível conectar. Tente novamente.');
-        },
-      });
+          if (err.status === 409) {
+            const apiMessage = (err.error as { message?: unknown } | null)?.message;
+            this.barcodeConflictError.set(
+              typeof apiMessage === 'string'
+                ? apiMessage
+                : 'Já existe um produto com este código de barras.',
+            );
+            this.submitError.set(null);
+            return;
+          }
+        }
+        this.submitError.set(extractApiErrorMessage(err));
+      },
+    });
+  }
+
+  protected openDeactivateConfirm(product: Product): void {
+    if (!product.active || this.deactivating()) return;
+    this.deactivateError.set(null);
+    this.deactivateTarget.set(product);
+  }
+
+  protected closeDeactivateConfirm(): void {
+    if (this.deactivating()) return;
+    this.deactivateTarget.set(null);
+    this.deactivateError.set(null);
+  }
+
+  protected confirmDeactivate(): void {
+    const target = this.deactivateTarget();
+    if (!target || this.deactivating()) return;
+
+    this.deactivating.set(true);
+    this.deactivateError.set(null);
+
+    this.productsService.deactivate(target.id).subscribe({
+      next: (updated) => {
+        this.products.update((current) =>
+          current.map((item) => (item.id === updated.id ? updated : item)),
+        );
+        this.deactivating.set(false);
+        this.deactivateTarget.set(null);
+        this.deactivateError.set(null);
+      },
+      error: (err: unknown) => {
+        this.deactivating.set(false);
+        if (err instanceof HttpErrorResponse && err.status === 401) return;
+        this.deactivateError.set(extractApiErrorMessage(err));
+      },
+    });
+  }
+
+  protected onWindowKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape') return;
+    if (this.deactivateTarget() && !this.deactivating()) {
+      event.preventDefault();
+      this.closeDeactivateConfirm();
+      return;
+    }
+    if (this.modalOpen() && !this.saving()) {
+      event.preventDefault();
+      this.closeModal();
+    }
   }
 
   private resetForm(): void {
