@@ -53,7 +53,7 @@ Pré-requisitos: Node.js (com npm) e Docker (com Docker Compose).
    docker compose up -d
    ```
 
-3. **Configurar as variáveis de ambiente da API**: copie `apps/api/.env.example` para `apps/api/.env` e preencha `DATABASE_URL`, `DIRECT_URL` e `JWT_SECRET`:
+3. **Configurar as variáveis de ambiente da API**: copie `apps/api/.env.example` para `apps/api/.env` e preencha banco (`DATABASE_URL`, `DIRECT_URL`), autenticação/CORS (`JWT_SECRET`, `WEB_ORIGIN`), acessos iniciais (`SEED_*`) e credenciais sandbox do Mercado Pago (`MP_ACCESS_TOKEN`, `MP_PUBLIC_KEY`, `MP_WEBHOOK_SECRET`):
 
    ```bash
    cp apps/api/.env.example apps/api/.env
@@ -65,6 +65,14 @@ Pré-requisitos: Node.js (com npm) e Docker (com Docker Compose).
    DATABASE_URL="postgresql://bleep:bleep@localhost:5432/bleep_checkout?schema=public"
    DIRECT_URL="postgresql://bleep:bleep@localhost:5432/bleep_checkout?schema=public"
    JWT_SECRET="troque-por-um-segredo-longo-e-aleatorio"
+   WEB_ORIGIN="http://localhost:4200"
+   SEED_MANAGER_EMAIL="gerente@teste.local"
+   SEED_MANAGER_PASSWORD="Gerente@123"
+   SEED_OPERATOR_EMAIL="operador@teste.local"
+   SEED_OPERATOR_PASSWORD="Operador@123"
+   MP_ACCESS_TOKEN="cole-seu-access-token-sandbox-aqui"
+   MP_PUBLIC_KEY="cole-sua-public-key-sandbox-aqui"
+   MP_WEBHOOK_SECRET="cole-seu-webhook-secret-aqui"
    ```
 
 4. **Aplicar migrations, gerar o Prisma Client e popular o seed** (cria as tabelas, gera a tipagem do Prisma e insere os usuários iniciais configurados em `apps/api/.env`):
@@ -77,20 +85,20 @@ Pré-requisitos: Node.js (com npm) e Docker (com Docker Compose).
    cd ../..
    ```
 
-5. **Subir a API** (inicia o servidor NestJS em `http://localhost:3000`, com documentação Swagger interativa em `http://localhost:3000/docs`):
+5. **Subir a API e o Frontend** (API em `http://localhost:3000`, Swagger em `http://localhost:3000/docs`, Frontend Angular em `http://localhost:4200`):
 
    ```bash
-   # Modo padrão
-   npm run start -w apps/api
-
-   # Ou em modo desenvolvimento (com reload automático)
+   # API (desenvolvimento com reload automático)
    npm run start:dev -w apps/api
+
+   # Frontend (em outro terminal)
+   npm run start -w apps/web
    ```
 
-6. **Rodar testes e lint** (executa os testes unitários, os testes e2e contra o PostgreSQL local e a análise estática de código):
+6. **Rodar testes e lint** (unitários de API + Web, e2e contra PostgreSQL local e lint de ambos os workspaces):
 
    ```bash
-   npm run test -w apps/api
-   npm run test:e2e -w apps/api
-   npm run lint -w apps/api
+   npm test
+   npm run test:e2e
+   npm run lint
    ```
