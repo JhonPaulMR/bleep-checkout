@@ -29,27 +29,38 @@ const ROLE_LABEL: Record<Role, string> = {
   imports: [RouterLink, RouterLinkActive],
   template: `
     @if (user(); as u) {
-      <header class="sticky top-0 z-40 border-b border-desabilitado/60 bg-superficie">
-        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-md px-lg">
-          <div class="flex items-center gap-sm">
-            <span class="text-titulo-secao font-bold text-primaria">Bleep</span>
-            <span
-              class="rounded border border-desabilitado/60 bg-fundo px-xs py-0.5 text-legenda font-medium text-texto-suave"
-              >Checkout</span
+      <header class="glass-header sticky top-0 z-40">
+        <div class="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-md px-lg py-sm">
+          <div class="flex shrink-0 items-center gap-md">
+            <div class="flex items-center gap-sm">
+              <span class="text-titulo-secao font-bold tracking-tight text-primaria">Bleep</span>
+              <span
+                class="rounded-md border border-white/80 bg-white/70 px-xs py-0.5 text-legenda font-medium text-texto-suave shadow-xs"
+                >Checkout</span
+              >
+            </div>
+            <div
+              class="hidden items-center gap-2 rounded-full bg-sucesso/10 px-3 py-1 text-xs font-semibold text-sucesso sm:inline-flex"
             >
+              <span class="h-2 w-2 animate-pulse rounded-full bg-sucesso"></span>
+              <span>{{ u.role === 'OPERATOR' ? 'Caixa 01 · Aberto' : 'PDV Ativo' }}</span>
+            </div>
           </div>
 
-          <nav class="flex rounded-xl bg-fundo p-xs">
+          <nav class="flex items-center gap-1 rounded-xl bg-[#f1f3ff]/80 p-1 ring-1 ring-white/70">
             @for (item of menu(); track item.path) {
               <a
                 [routerLink]="item.path"
                 routerLinkActive
                 #rla="routerLinkActive"
-                class="rounded-lg px-md py-xs text-legenda transition-colors"
+                class="rounded-lg px-md py-sm text-sm transition-all"
                 [class.bg-primaria]="rla.isActive"
                 [class.text-superficie]="rla.isActive"
                 [class.font-semibold]="rla.isActive"
+                [class.shadow-sm]="rla.isActive"
+                [class.font-medium]="!rla.isActive"
                 [class.text-texto-suave]="!rla.isActive"
+                [class.hover:bg-white/60]="!rla.isActive"
                 [class.hover:text-texto]="!rla.isActive"
               >
                 {{ item.label }}
@@ -57,15 +68,23 @@ const ROLE_LABEL: Record<Role, string> = {
             }
           </nav>
 
-          <div class="flex items-center gap-md">
-            <div class="flex flex-col items-end">
-              <span class="text-corpo-destaque leading-tight text-texto">{{ u.name }}</span>
-              <span class="text-legenda leading-tight text-texto-suave">{{ roleLabel() }}</span>
+          <div class="flex shrink-0 items-center gap-md">
+            <div class="flex items-center gap-sm">
+              <div
+                class="hidden h-9 w-9 items-center justify-center rounded-full bg-primaria/10 text-sm font-bold text-primaria ring-2 ring-white/80 sm:flex"
+                aria-hidden="true"
+              >
+                {{ userInitials() }}
+              </div>
+              <div class="flex flex-col justify-center text-right sm:text-left">
+                <span class="text-sm font-semibold leading-snug text-texto">{{ u.name }}</span>
+                <span class="text-xs leading-snug text-texto-suave">{{ roleLabel() }}</span>
+              </div>
             </div>
             <button
               type="button"
               (click)="logout()"
-              class="rounded-md border border-desabilitado px-md py-xs text-legenda font-semibold text-texto-suave transition-colors hover:border-texto hover:text-texto"
+              class="cursor-pointer rounded-xl border border-desabilitado/80 bg-white/70 px-md py-xs text-legenda font-semibold text-texto-suave transition-colors hover:border-texto/30 hover:bg-white hover:text-texto"
             >
               Sair
             </button>
@@ -89,6 +108,17 @@ export class Header {
   protected readonly roleLabel = computed(() => {
     const current = this.user();
     return current ? ROLE_LABEL[current.role] : '';
+  });
+
+  protected readonly userInitials = computed(() => {
+    const current = this.user();
+    if (!current?.name) return '';
+    return current.name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join('');
   });
 
   protected logout(): void {

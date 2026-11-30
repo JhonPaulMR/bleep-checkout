@@ -1,53 +1,145 @@
-<main class="flex min-h-screen items-center justify-center bg-fundo p-md">
-  <form
-    novalidate
-    class="flex w-full max-w-sm flex-col gap-md rounded-lg bg-superficie p-lg shadow"
-    (submit)="submit(); $event.preventDefault()"
-  >
-    <h1 class="text-titulo-pagina text-texto">Entrar</h1>
+<div class="flex min-h-screen flex-col justify-between">
+  <main class="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-lg py-xl">
+    <div class="relative flex w-full flex-col items-center justify-center">
+      <div
+        class="pointer-events-none absolute -top-28 -left-16 -z-10 h-80 w-80 rounded-full bg-[#dbe1ff] opacity-60 blur-3xl"
+      ></div>
+      <div
+        class="pointer-events-none absolute -right-12 -bottom-24 -z-10 h-72 w-72 rounded-full bg-[#dae2fd] opacity-50 blur-3xl"
+      ></div>
 
-    <label class="flex flex-col gap-xs text-corpo text-texto">
-      E-mail
-      <input
-        type="email"
-        name="email"
-        class="rounded-md border border-desabilitado p-sm text-corpo"
-        [ngModel]="email()"
-        (ngModelChange)="email.set($event)"
-      />
-      @if (submitted() && emailError(); as message) {
-        <span class="text-perigo" role="alert">{{ message }}</span>
-      }
-    </label>
+      <div class="glass-card relative flex w-full max-w-[440px] flex-col overflow-hidden rounded-2xl p-xl">
+        <div class="mb-lg flex items-center justify-between">
+          <div class="inline-flex items-center gap-1.5 rounded-full bg-[#e9edff] px-3 py-1 text-[#131b2e]">
+            <span class="inline-block h-2 w-2 animate-pulse rounded-full bg-sucesso"></span>
+            <span class="text-legenda font-medium">Terminal 01 · Caixa 01</span>
+          </div>
+          <div class="inline-flex items-center gap-1 text-texto-suave">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">point_of_sale</span>
+            <span class="text-legenda font-semibold tracking-wider uppercase">PDV Ativo</span>
+          </div>
+        </div>
 
-    <label class="flex flex-col gap-xs text-corpo text-texto">
-      Senha
-      <input
-        type="password"
-        name="password"
-        class="rounded-md border border-desabilitado p-sm text-corpo"
-        [ngModel]="password()"
-        (ngModelChange)="password.set($event)"
-      />
-      @if (submitted() && passwordError(); as message) {
-        <span class="text-perigo" role="alert">{{ message }}</span>
-      }
-    </label>
+        <div class="mb-lg flex flex-col items-center text-center">
+          <div class="mb-md flex items-center justify-center gap-sm">
+            <span class="text-titulo-pagina font-bold tracking-tight text-primaria">Bleep</span>
+            <span
+              class="rounded-md border border-white/80 bg-white/70 px-xs py-0.5 text-legenda font-medium text-texto-suave shadow-xs"
+              >Checkout</span
+            >
+          </div>
+          <h1 class="mb-1 text-titulo-pagina tracking-tight text-texto">Entrar no caixa</h1>
+          <p class="text-sm text-texto-suave">Identifique-se para iniciar a operação do PDV</p>
+        </div>
 
-    @if (idle.expired()) {
-      <p class="text-perigo" role="alert">Sua sessão expirou. Entre novamente.</p>
-    }
+        @if (idle.expired()) {
+          <p
+            class="mb-md flex items-center gap-2 rounded-xl bg-perigo/10 p-3 text-sm font-semibold text-perigo"
+            role="alert"
+          >
+            <span class="material-symbols-outlined shrink-0 text-[20px]" aria-hidden="true">error</span>
+            <span>Sua sessão expirou. Entre novamente.</span>
+          </p>
+        }
 
-    @if (failure(); as message) {
-      <p class="text-perigo" role="alert">{{ message }}</p>
-    }
+        @if (failure(); as message) {
+          <p
+            class="mb-md flex items-center gap-2 rounded-xl bg-perigo/10 p-3 text-sm font-semibold text-perigo"
+            role="alert"
+          >
+            <span class="material-symbols-outlined shrink-0 text-[20px]" aria-hidden="true">error</span>
+            <span>{{ message }}</span>
+          </p>
+        }
 
-    <button
-      type="submit"
-      class="rounded-md bg-primaria p-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
-      [disabled]="loading()"
-    >
-      Entrar
-    </button>
-  </form>
-</main>
+        <form
+          novalidate
+          class="flex flex-col gap-md"
+          (submit)="submit(); $event.preventDefault()"
+        >
+          <label class="flex flex-col gap-1.5 text-sm font-semibold text-texto">
+            <span class="flex items-center justify-between">
+              <span>E-mail</span>
+              <span class="text-legenda font-normal text-texto-suave">Acesso corporativo</span>
+            </span>
+            <div class="group relative flex items-center">
+              <span
+                class="material-symbols-outlined absolute left-3.5 text-[20px] text-texto-suave transition-colors group-focus-within:text-primaria"
+                aria-hidden="true"
+                >alternate_email</span
+              >
+              <input
+                type="email"
+                name="email"
+                placeholder="operador@bleepcheckout.com.br"
+                class="glass-input w-full rounded-xl py-3 pr-4 pl-11 text-corpo font-normal text-texto placeholder:text-texto-suave"
+                [ngModel]="email()"
+                (ngModelChange)="email.set($event)"
+              />
+            </div>
+            @if (submitted() && emailError(); as message) {
+              <span class="text-sm font-medium text-perigo" role="alert">{{ message }}</span>
+            }
+          </label>
+
+          <label class="flex flex-col gap-1.5 text-sm font-semibold text-texto">
+            <span>Senha</span>
+            <div class="group relative flex items-center">
+              <span
+                class="material-symbols-outlined absolute left-3.5 text-[20px] text-texto-suave transition-colors group-focus-within:text-primaria"
+                aria-hidden="true"
+                >lock</span
+              >
+              <input
+                type="password"
+                name="password"
+                placeholder="••••••••"
+                class="glass-input w-full rounded-xl py-3 pr-4 pl-11 text-corpo font-normal text-texto placeholder:text-texto-suave"
+                [ngModel]="password()"
+                (ngModelChange)="password.set($event)"
+              />
+            </div>
+            @if (submitted() && passwordError(); as message) {
+              <span class="text-sm font-medium text-perigo" role="alert">{{ message }}</span>
+            }
+          </label>
+
+          <button
+            type="submit"
+            class="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primaria px-4 py-3 text-corpo-destaque text-superficie shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-all hover:brightness-110 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
+            [disabled]="loading()"
+          >
+            <span>Entrar</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+
+        <div class="my-lg flex items-center gap-3">
+          <div class="h-px flex-1 bg-[#dce2f7]"></div>
+          <span class="text-[11px] font-semibold tracking-wider text-texto-suave uppercase">
+            Credencial Autorizada
+          </span>
+          <div class="h-px flex-1 bg-[#dce2f7]"></div>
+        </div>
+
+        <div class="flex items-center justify-center gap-2 text-center text-texto-suave">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+          <span class="text-legenda">Acesso de Operador ou Gerente</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="glass-panel mt-auto w-full border-x-0 border-b-0">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-lg py-sm text-texto-suave">
+      <div class="flex items-center gap-md">
+        <span class="text-legenda font-medium">Bleep Checkout · PDV</span>
+        <span class="flex items-center gap-1.5 text-legenda font-semibold text-sucesso">
+          <span class="inline-block h-2 w-2 rounded-full bg-sucesso"></span>
+          API conectada
+        </span>
+      </div>
+      <div class="text-legenda">© 2026 Bleep Checkout</div>
+    </div>
+  </footer>
+</div>

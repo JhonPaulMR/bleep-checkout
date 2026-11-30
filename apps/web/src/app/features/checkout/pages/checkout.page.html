@@ -1,13 +1,25 @@
-<main class="min-h-screen bg-fundo p-lg">
-  <div class="mx-auto flex max-w-6xl flex-col gap-lg">
+<main class="min-h-screen px-md py-lg lg:px-lg">
+  <div class="mx-auto flex max-w-7xl flex-col gap-lg">
     @if (loadingSale()) {
-      <section class="flex flex-col items-center gap-md rounded-lg bg-superficie p-xl text-center shadow">
+      <section
+        class="glass-panel flex flex-col items-center justify-center gap-md rounded-2xl p-xl text-center"
+      >
+        <div
+          class="flex h-12 w-12 items-center justify-center rounded-2xl bg-primaria/10 text-primaria"
+        >
+          <span class="material-symbols-outlined animate-spin text-[26px]" aria-hidden="true">
+            progress_activity
+          </span>
+        </div>
         <p class="text-corpo text-texto-suave">Carregando venda...</p>
       </section>
     } @else if (loadSaleError(); as message) {
       <section
-        class="flex flex-col items-center gap-md rounded-lg border border-perigo bg-superficie p-xl text-center shadow"
+        class="glass-card flex flex-col items-center gap-md rounded-2xl border border-perigo/30 p-xl text-center"
       >
+        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-perigo/10 text-perigo">
+          <span class="material-symbols-outlined text-[28px]" aria-hidden="true">error</span>
+        </div>
         <p role="alert" data-testid="load-sale-error" class="text-corpo-destaque text-perigo">
           {{ message }}
         </p>
@@ -15,29 +27,37 @@
           <button
             type="button"
             data-testid="retry-load-sale-btn"
-            class="rounded-md bg-primaria px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+            class="inline-flex items-center gap-xs rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-md shadow-primaria/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
             (click)="retryLoadSale()"
           >
-            Tentar novamente
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+            <span>Tentar novamente</span>
           </button>
           <button
             type="button"
             data-testid="dismiss-load-sale-error-btn"
-            class="rounded-md border border-primaria px-md py-sm text-corpo-destaque text-primaria hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+            class="inline-flex items-center gap-xs rounded-xl border border-primaria/40 bg-superficie/80 px-lg py-sm text-corpo-destaque text-primaria transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
             (click)="startNewSale()"
           >
-            Voltar ao caixa
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span>Voltar ao caixa</span>
           </button>
         </div>
       </section>
     } @else if (!sale()) {
-      <header class="flex flex-wrap items-center justify-between gap-md rounded-lg bg-superficie p-md shadow">
-        <div class="flex items-center gap-sm">
-          <span class="material-symbols-outlined text-primaria" aria-hidden="true">
-            point_of_sale
-          </span>
+      <header
+        class="glass-panel flex flex-wrap items-center justify-between gap-md rounded-2xl px-lg py-md"
+      >
+        <div class="flex items-center gap-md">
+          <div
+            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
+          >
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">
+              point_of_sale
+            </span>
+          </div>
           <div class="flex flex-col">
-            <h1 class="text-titulo-secao text-texto">
+            <h1 class="text-corpo-destaque text-texto">
               Terminal 01 · Operador: {{ operatorName() }}
             </h1>
             <p class="text-legenda text-texto-suave">Sessão em andamento</p>
@@ -46,152 +66,193 @@
 
         <div class="flex flex-wrap items-center gap-sm">
           <span
-            class="inline-flex items-center gap-xs rounded-full bg-sucesso/10 px-md py-xs text-legenda font-semibold text-sucesso"
+            class="inline-flex items-center gap-xs rounded-full border border-sucesso/25 bg-sucesso/10 px-md py-xs text-legenda font-semibold text-sucesso"
           >
+            <span class="h-2 w-2 rounded-full bg-sucesso animate-pulse" aria-hidden="true"></span>
             API conectada
-          </span>
-          <span
-            class="inline-flex items-center gap-xs rounded-full bg-primaria/10 px-md py-xs text-legenda font-semibold text-primaria"
-          >
-            Leitor USB pronto
           </span>
         </div>
       </header>
 
       <div class="grid grid-cols-1 items-start gap-lg lg:grid-cols-12">
         <div class="flex flex-col gap-lg lg:col-span-8">
-          <section class="flex flex-col gap-md rounded-lg bg-superficie p-lg shadow">
-            <div class="flex flex-col gap-xs">
-              <div class="flex items-center justify-between gap-sm">
-                <label for="quantityInput" class="text-corpo-destaque text-texto">
-                  Nº de unidades
-                </label>
-                <kbd
-                  class="rounded border border-desabilitado bg-fundo px-sm py-xs text-legenda text-texto-suave"
+          <section class="glass-panel flex flex-col gap-md rounded-2xl p-lg">
+            <div class="flex items-center justify-between">
+              <span
+                class="flex items-center gap-xs text-legenda font-bold tracking-wider text-texto-suave uppercase"
+              >
+                <span class="material-symbols-outlined text-[18px] text-primaria" aria-hidden="true">
+                  add_shopping_cart
+                </span>
+                Entrada de Produtos
+              </span>
+            </div>
+
+            <div class="flex flex-col items-stretch gap-md sm:flex-row sm:items-end">
+              <div class="flex flex-col gap-xs sm:w-44">
+                <div class="flex items-center justify-between gap-sm">
+                  <label for="quantityInput" class="text-legenda font-semibold text-texto-suave">
+                    Nº de unidades
+                  </label>
+                  <kbd
+                    class="tnum rounded-md border border-primaria/20 bg-primaria/10 px-xs py-0.5 text-legenda font-bold text-primaria"
+                  >
+                    [F2]
+                  </kbd>
+                </div>
+
+                <div
+                  class="glass-input inline-flex h-12 w-full items-center justify-between rounded-xl p-xs"
+                  [class.border-2]="!!quantityError()"
+                  [class.border-perigo]="!!quantityError()"
                 >
-                  [F2]
-                </kbd>
+                  <button
+                    type="button"
+                    data-testid="qty-decrease"
+                    aria-label="Diminuir unidades"
+                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-desabilitado/60 bg-superficie text-corpo-destaque text-texto shadow-2xs transition-all hover:bg-fundo active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
+                    [disabled]="creatingSale()"
+                    (click)="decreaseInputQuantity()"
+                  >
+                    -
+                  </button>
+                  <input
+                    #quantityInputEl
+                    id="quantityInput"
+                    name="quantityInput"
+                    data-testid="quantity-input"
+                    type="text"
+                    inputmode="numeric"
+                    class="tnum w-full border-0 bg-transparent px-xs text-center text-corpo-destaque font-bold text-texto focus:outline-none"
+                    [ngModel]="quantityInput()"
+                    (ngModelChange)="onQuantityChange($event)"
+                  />
+                  <button
+                    type="button"
+                    data-testid="qty-increase"
+                    aria-label="Aumentar unidades"
+                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-desabilitado/60 bg-superficie text-corpo-destaque text-texto shadow-2xs transition-all hover:bg-fundo active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
+                    [disabled]="creatingSale()"
+                    (click)="increaseInputQuantity()"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
 
-              <div
-                class="inline-flex w-fit items-center rounded-md bg-superficie"
-                [class.border-2]="!!quantityError()"
-                [class.border-perigo]="!!quantityError()"
-                [class.border]="!quantityError()"
-                [class.border-desabilitado]="!quantityError()"
-              >
-                <button
-                  type="button"
-                  data-testid="qty-decrease"
-                  aria-label="Diminuir unidades"
-                  class="px-md py-sm text-corpo-destaque text-texto hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
-                  [disabled]="creatingSale()"
-                  (click)="decreaseInputQuantity()"
-                >
-                  -
-                </button>
-                <input
-                  #quantityInputEl
-                  id="quantityInput"
-                  name="quantityInput"
-                  data-testid="quantity-input"
-                  type="text"
-                  inputmode="numeric"
-                  class="w-16 border-x border-desabilitado bg-superficie px-sm py-sm text-center text-corpo-destaque text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
-                  [ngModel]="quantityInput()"
-                  (ngModelChange)="onQuantityChange($event)"
-                />
-                <button
-                  type="button"
-                  data-testid="qty-increase"
-                  aria-label="Aumentar unidades"
-                  class="px-md py-sm text-corpo-destaque text-texto hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
-                  [disabled]="creatingSale()"
-                  (click)="increaseInputQuantity()"
-                >
-                  +
-                </button>
+              <div class="flex min-w-0 flex-1 flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <label for="barcodeInput" class="text-legenda font-semibold text-texto-suave">
+                    Código de barras (EAN-13)
+                  </label>
+                  <kbd
+                    class="tnum rounded-md border border-primaria/20 bg-primaria/10 px-xs py-0.5 text-legenda font-bold text-primaria"
+                  >
+                    [F4]
+                  </kbd>
+                </div>
+
+                <div class="relative flex items-center">
+                  <span
+                    class="pointer-events-none absolute left-3 inline-flex items-center gap-xs text-texto-suave"
+                    aria-hidden="true"
+                  >
+                    <span class="material-symbols-outlined text-[20px]">barcode_reader</span>
+                    <span
+                      class="tnum rounded-md bg-primaria/10 px-xs py-0.5 text-legenda font-bold text-primaria"
+                    >
+                      {{ effectivePreviewQuantity() }}x
+                    </span>
+                  </span>
+                  <input
+                    #barcodeInput
+                    id="barcodeInput"
+                    name="barcodeInput"
+                    type="text"
+                    data-testid="barcode-input"
+                    placeholder="Bipar ou digitar EAN-13..."
+                    class="glass-input tnum h-12 w-full rounded-xl pl-20 pr-md text-corpo text-texto placeholder:text-texto-suave"
+                    [ngModel]="barcodeTerm()"
+                    (ngModelChange)="barcodeTerm.set($event)"
+                    (keydown.enter)="addByBarcode()"
+                  />
+                </div>
               </div>
 
-              @if (quantityError(); as message) {
-                <p role="alert" data-testid="quantity-error" class="text-legenda text-perigo">
-                  {{ message }}
-                </p>
-              }
+              <div class="flex items-center gap-sm">
+                <button
+                  type="button"
+                  data-testid="add-by-barcode"
+                  class="inline-flex h-12 shrink-0 items-center justify-center gap-xs rounded-xl bg-primaria px-lg text-corpo-destaque text-superficie shadow-md shadow-primaria/20 transition-all hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
+                  [disabled]="lookingUpBarcode() || creatingSale()"
+                  (click)="addByBarcode()"
+                >
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+                  @if (lookingUpBarcode()) {
+                    <span>Buscando...</span>
+                  } @else {
+                    <span>Adicionar</span>
+                  }
+                </button>
+                <button
+                  type="button"
+                  data-testid="open-search-modal"
+                  class="inline-flex h-12 shrink-0 items-center justify-center gap-xs rounded-xl border border-desabilitado/80 bg-superficie/80 px-md text-corpo-destaque text-texto transition-all hover:border-primaria/40 hover:bg-superficie hover:text-primaria active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado"
+                  [disabled]="creatingSale()"
+                  (click)="openSearchModal()"
+                >
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+                  <span>Buscar por nome</span>
+                </button>
+              </div>
             </div>
 
-            <div class="flex items-center justify-between gap-sm">
-              <label for="barcodeInput" class="text-corpo-destaque text-texto">
-                Código de barras (EAN-13)
-              </label>
-              <kbd
-                class="rounded border border-desabilitado bg-fundo px-sm py-xs text-legenda text-texto-suave"
+            @if (quantityError(); as message) {
+              <p
+                role="alert"
+                data-testid="quantity-error"
+                class="rounded-xl border border-perigo/30 bg-perigo/10 px-md py-sm text-legenda font-semibold text-perigo"
               >
-                [F4]
-              </kbd>
-            </div>
-
-            <div class="flex flex-col gap-sm sm:flex-row">
-              <input
-                #barcodeInput
-                id="barcodeInput"
-                name="barcodeInput"
-                type="text"
-                data-testid="barcode-input"
-                placeholder="Bipar ou digitar EAN-13..."
-                class="flex-1 rounded-md border border-desabilitado bg-superficie px-md py-sm text-corpo text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
-                [ngModel]="barcodeTerm()"
-                (ngModelChange)="barcodeTerm.set($event)"
-                (keydown.enter)="addByBarcode()"
-              />
-              <button
-                type="button"
-                data-testid="add-by-barcode"
-                class="rounded-md bg-primaria px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
-                [disabled]="lookingUpBarcode() || creatingSale()"
-                (click)="addByBarcode()"
-              >
-                @if (lookingUpBarcode()) {
-                  Buscando...
-                } @else {
-                  Adicionar
-                }
-              </button>
-              <button
-                type="button"
-                data-testid="open-search-modal"
-                class="rounded-md border border-primaria px-md py-sm text-corpo-destaque text-primaria hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado"
-                [disabled]="creatingSale()"
-                (click)="openSearchModal()"
-              >
-                Buscar por nome
-              </button>
-            </div>
-
-            <p class="text-legenda text-texto-suave">
-              Ler de novo o mesmo produto soma a quantidade ao item que já está na venda.
-            </p>
+                {{ message }}
+              </p>
+            }
 
             @if (barcodeError(); as message) {
               <p
                 data-testid="barcode-error"
-                class="text-corpo text-perigo"
+                class="rounded-xl border border-perigo/30 bg-perigo/10 px-md py-sm text-corpo font-medium text-perigo"
                 role="alert"
               >
                 {{ message }}
               </p>
             }
+
+            <div
+              class="flex items-center gap-sm rounded-xl border border-primaria/15 bg-primaria/5 px-md py-sm text-legenda text-texto-suave"
+            >
+              <span
+                class="material-symbols-outlined shrink-0 text-[16px] text-primaria"
+                aria-hidden="true"
+              >
+                info
+              </span>
+              <span>
+                Ler de novo o mesmo produto soma a quantidade ao item que já está na venda.
+              </span>
+            </div>
           </section>
 
-          <section class="flex flex-col gap-md rounded-lg bg-superficie p-lg shadow">
-            <div class="flex flex-wrap items-center justify-between gap-sm">
+          <section class="glass-panel flex flex-col overflow-hidden rounded-2xl">
+            <div
+              class="flex flex-wrap items-center justify-between gap-sm border-b border-desabilitado/40 px-lg py-md"
+            >
               <div class="flex items-center gap-sm">
-                <span class="material-symbols-outlined text-primaria" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px] text-primaria" aria-hidden="true">
                   shopping_cart
                 </span>
                 <h2 class="text-titulo-secao text-texto">Produtos no Carrinho</h2>
                 <span
-                  class="rounded-full bg-fundo px-sm py-xs text-legenda font-semibold text-texto-suave"
+                  class="tnum rounded-full border border-primaria/20 bg-primaria/10 px-sm py-0.5 text-legenda font-semibold text-primaria"
                 >
                   {{ cartItemCount() }} itens
                 </span>
@@ -201,63 +262,81 @@
                 <button
                   type="button"
                   data-testid="clear-cart"
-                  class="rounded-md border border-perigo px-sm py-xs text-legenda font-semibold text-perigo hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:text-desabilitado"
+                  class="inline-flex items-center gap-xs rounded-xl border border-perigo/25 bg-perigo/5 px-sm py-xs text-legenda font-semibold text-perigo transition-colors hover:bg-perigo/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:text-desabilitado"
                   [disabled]="creatingSale()"
                   (click)="clearCart()"
                 >
-                  Limpar lista
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+                    delete_sweep
+                  </span>
+                  <span>Limpar lista</span>
                 </button>
               }
             </div>
 
             @if (cart().length === 0) {
-              <p class="py-lg text-center text-corpo text-texto-suave">
-                Nenhum produto adicionado. Bipe um código de barras ou busque por nome para iniciar
-                a venda.
-              </p>
+              <div class="flex flex-col items-center justify-center gap-sm px-lg py-xl text-center">
+                <div
+                  class="flex h-14 w-14 items-center justify-center rounded-2xl bg-primaria/10 text-primaria"
+                >
+                  <span class="material-symbols-outlined text-[28px]" aria-hidden="true">
+                    qr_code_scanner
+                  </span>
+                </div>
+                <p class="max-w-md text-corpo text-texto-suave">
+                  Nenhum produto adicionado. Bipe um código de barras ou busque por nome para
+                  iniciar a venda.
+                </p>
+              </div>
             } @else {
               <div class="overflow-x-auto">
                 <table class="w-full border-collapse text-left">
                   <thead>
-                    <tr class="border-b border-desabilitado text-legenda text-texto-suave">
-                      <th class="py-sm pr-sm font-semibold">#</th>
-                      <th class="py-sm pr-sm font-semibold">Código EAN</th>
-                      <th class="py-sm pr-sm font-semibold">Produto</th>
-                      <th class="py-sm pr-sm font-semibold">Qtd</th>
-                      <th class="py-sm pr-sm text-right font-semibold">Preço unit.</th>
-                      <th class="py-sm pr-sm text-right font-semibold">Subtotal</th>
-                      <th class="py-sm text-right font-semibold">Ações</th>
+                    <tr
+                      class="border-b border-desabilitado/50 bg-superficie/60 text-legenda font-semibold tracking-wider text-texto-suave uppercase"
+                    >
+                      <th class="px-md py-sm text-center">#</th>
+                      <th class="px-sm py-sm">Código EAN</th>
+                      <th class="px-md py-sm">Produto</th>
+                      <th class="px-sm py-sm text-center">Qtd</th>
+                      <th class="px-md py-sm text-right">Preço unit.</th>
+                      <th class="px-md py-sm text-right">Subtotal</th>
+                      <th class="px-md py-sm text-center">Ações</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-desabilitado">
+                  <tbody class="divide-y divide-desabilitado/35">
                     @for (item of cart(); track item.product.id; let i = $index) {
-                      <tr class="text-corpo text-texto">
-                        <td class="py-sm pr-sm text-legenda text-texto-suave">
+                      <tr class="text-corpo text-texto transition-colors hover:bg-superficie/75">
+                        <td class="tnum px-md py-sm text-center text-legenda text-texto-suave">
                           {{ formatRowIndex(i) }}
                         </td>
-                        <td class="py-sm pr-sm text-legenda text-texto-suave">
+                        <td class="tnum px-sm py-sm text-legenda tracking-wide text-texto-suave">
                           {{ item.product.barcode }}
                         </td>
-                        <td class="py-sm pr-sm text-corpo-destaque text-texto">
+                        <td class="px-md py-sm text-corpo-destaque text-texto">
                           {{ item.product.name }}
                         </td>
-                        <td class="py-sm pr-sm">
-                          <div class="inline-flex items-center gap-xs">
+                        <td class="px-sm py-sm text-center">
+                          <div
+                            class="inline-flex items-center gap-xs rounded-xl border border-desabilitado/50 bg-superficie/80 p-0.5"
+                          >
                             <button
                               type="button"
-                              class="rounded border border-desabilitado px-xs text-legenda text-texto hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
+                              class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-legenda font-bold text-texto transition-colors hover:bg-fundo active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
                               [disabled]="creatingSale()"
                               (click)="decreaseProduct(item.product.id)"
                               aria-label="Diminuir quantidade"
                             >
                               -
                             </button>
-                            <span class="min-w-10 text-center text-legenda font-semibold">
+                            <span
+                              class="tnum min-w-11 text-center text-legenda font-semibold text-texto"
+                            >
                               {{ item.quantity }} un
                             </span>
                             <button
                               type="button"
-                              class="rounded border border-desabilitado px-xs text-legenda text-texto hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
+                              class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-legenda font-bold text-texto transition-colors hover:bg-fundo active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
                               [disabled]="creatingSale()"
                               (click)="addProduct(item.product)"
                               aria-label="Aumentar quantidade"
@@ -266,17 +345,17 @@
                             </button>
                           </div>
                         </td>
-                        <td class="py-sm pr-sm text-right text-legenda text-texto-suave">
+                        <td class="tnum px-md py-sm text-right text-legenda text-texto-suave">
                           {{ formatCents(item.product.priceCents) }}
                         </td>
-                        <td class="py-sm pr-sm text-right text-corpo-destaque text-texto">
+                        <td class="tnum px-md py-sm text-right text-corpo-destaque text-texto">
                           {{ formatCents(item.product.priceCents * item.quantity) }}
                         </td>
-                        <td class="py-sm text-right">
+                        <td class="px-md py-sm text-center">
                           <button
                             type="button"
                             [attr.data-testid]="'remove-item-' + item.product.id"
-                            class="inline-flex items-center rounded p-xs text-perigo hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:text-desabilitado"
+                            class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-texto-suave transition-colors hover:bg-perigo/10 hover:text-perigo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:text-desabilitado"
                             [disabled]="creatingSale()"
                             (click)="removeProduct(item.product.id)"
                             aria-label="Remover item"
@@ -292,50 +371,140 @@
                 </table>
               </div>
 
-              <div class="border-t border-desabilitado pt-sm text-legenda text-texto-suave">
-                {{ cartItemCount() }} unidades · Total calculado pelo servidor
+              <div
+                class="flex flex-wrap items-center justify-between gap-sm border-t border-desabilitado/40 bg-superficie/50 px-lg py-sm text-legenda text-texto-suave"
+              >
+                <span class="tnum font-medium text-texto">
+                  {{ cartItemCount() }} unidades · Total calculado pelo servidor
+                </span>
+                <span class="inline-flex items-center gap-xs font-semibold text-sucesso">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+                    check_circle
+                  </span>
+                  Pronto para fechamento
+                </span>
               </div>
             }
           </section>
+
+          <div
+            class="glass-panel flex flex-wrap items-center justify-between gap-sm rounded-xl px-md py-sm text-legenda text-texto-suave"
+          >
+            <div class="flex flex-wrap items-center gap-md">
+              <span class="inline-flex items-center gap-xs">
+                <kbd
+                  class="rounded border border-desabilitado/80 bg-superficie px-xs py-0.5 font-bold text-primaria"
+                >
+                  F2
+                </kbd>
+                Quantidade
+              </span>
+              <span class="inline-flex items-center gap-xs">
+                <kbd
+                  class="rounded border border-desabilitado/80 bg-superficie px-xs py-0.5 font-bold text-primaria"
+                >
+                  F3
+                </kbd>
+                Cliente
+              </span>
+              <span class="inline-flex items-center gap-xs">
+                <kbd
+                  class="rounded border border-desabilitado/80 bg-superficie px-xs py-0.5 font-bold text-primaria"
+                >
+                  F4
+                </kbd>
+                Código
+              </span>
+              <span class="inline-flex items-center gap-xs">
+                <kbd
+                  class="rounded border border-perigo/30 bg-perigo/10 px-xs py-0.5 font-bold text-perigo"
+                >
+                  F8
+                </kbd>
+                Cancelar
+              </span>
+              <span class="inline-flex items-center gap-xs">
+                <kbd
+                  class="rounded border border-primaria/30 bg-primaria/10 px-xs py-0.5 font-bold text-primaria"
+                >
+                  F9
+                </kbd>
+                Pagamento
+              </span>
+            </div>
+            <span class="inline-flex items-center gap-xs text-texto-suave">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">keyboard</span>
+              Teclado PDV ativo
+            </span>
+          </div>
         </div>
 
         <aside class="flex flex-col gap-lg lg:col-span-4">
           <section
             data-testid="customer-card"
-            class="flex flex-col gap-md rounded-lg bg-superficie p-lg shadow"
+            class="glass-card flex flex-col gap-md rounded-2xl p-lg"
           >
-            <div class="flex items-center justify-between gap-sm">
+            <div
+              class="flex items-center justify-between gap-sm border-b border-desabilitado/40 pb-sm"
+            >
               <div class="flex items-center gap-sm">
-                <span class="material-symbols-outlined text-primaria" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px] text-primaria" aria-hidden="true">
                   person
                 </span>
-                <h2 class="text-titulo-secao text-texto">Cliente da Venda</h2>
+                <h2 class="text-corpo-destaque tracking-wider text-texto uppercase">
+                  Cliente da Venda
+                </h2>
               </div>
               <kbd
-                class="rounded border border-desabilitado bg-fundo px-sm py-xs text-legenda text-texto-suave"
+                class="tnum rounded-md border border-primaria/20 bg-primaria/10 px-sm py-0.5 text-legenda font-bold text-primaria"
               >
                 [F3]
               </kbd>
             </div>
 
             @if (selectedCustomer(); as customer) {
-              <div class="flex flex-col gap-xs rounded-md border border-desabilitado bg-fundo p-md">
-                <span data-testid="selected-customer-name" class="text-corpo-destaque text-texto">
-                  {{ customer.name }}
-                </span>
-                <span data-testid="selected-customer-cpf" class="text-legenda text-texto-suave">
-                  CPF: {{ formatCpf(customer.cpf) }}
-                </span>
+              <div
+                class="flex items-start gap-sm rounded-xl border border-desabilitado/40 bg-superficie/75 p-md"
+              >
                 <div
-                  class="mt-xs flex items-center justify-between border-t border-desabilitado pt-xs"
+                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria text-corpo-destaque text-superficie shadow-xs"
+                  aria-hidden="true"
                 >
-                  <span class="text-legenda text-texto-suave">Saldo disponível</span>
+                  <span class="material-symbols-outlined text-[20px]">person</span>
+                </div>
+                <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span
+                    data-testid="selected-customer-name"
+                    class="truncate text-corpo-destaque text-texto"
+                  >
+                    {{ customer.name }}
+                  </span>
+                  <span
+                    data-testid="selected-customer-cpf"
+                    class="tnum text-legenda text-texto-suave"
+                  >
+                    CPF: {{ formatCpf(customer.cpf) }}
+                  </span>
+                </div>
+              </div>
+
+              <div
+                class="flex items-center justify-between rounded-xl border border-sucesso/25 bg-sucesso/10 p-md"
+              >
+                <div class="flex flex-col">
+                  <span class="text-legenda font-medium text-sucesso">Saldo disponível</span>
                   <span
                     data-testid="selected-customer-balance"
-                    class="text-corpo-destaque text-sucesso"
+                    class="tnum text-titulo-secao font-bold text-sucesso"
                   >
                     {{ formatCents(customer.balanceCents) }}
                   </span>
+                </div>
+                <div
+                  class="flex h-10 w-10 items-center justify-center rounded-xl bg-sucesso/15 text-sucesso"
+                  aria-hidden="true"
+                >
+                  <span class="material-symbols-outlined text-[22px]">account_balance_wallet</span>
                 </div>
               </div>
 
@@ -343,7 +512,7 @@
                 <button
                   type="button"
                   data-testid="change-customer-btn"
-                  class="flex-1 rounded-md border border-primaria px-md py-sm text-corpo-destaque text-primaria hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado"
+                  class="flex-1 rounded-xl border border-primaria/40 bg-superficie/80 px-md py-sm text-corpo-destaque text-primaria transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado"
                   [disabled]="creatingSale()"
                   (click)="openCustomerModal()"
                 >
@@ -352,7 +521,7 @@
                 <button
                   type="button"
                   data-testid="remove-customer-btn"
-                  class="rounded-md border border-perigo px-md py-sm text-corpo-destaque text-perigo hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:text-desabilitado"
+                  class="rounded-xl border border-perigo/30 bg-perigo/5 px-md py-sm text-corpo-destaque text-perigo transition-colors hover:bg-perigo/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:text-desabilitado"
                   [disabled]="creatingSale()"
                   (click)="removeSelectedCustomer()"
                 >
@@ -360,438 +529,814 @@
                 </button>
               </div>
             } @else {
-              <p class="text-corpo text-texto-suave">Nenhum cliente identificado</p>
-              <button
-                type="button"
-                data-testid="identify-customer-btn"
-                class="w-full rounded-md border border-primaria px-md py-sm text-corpo-destaque text-primaria hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado"
-                [disabled]="creatingSale()"
-                (click)="openCustomerModal()"
+              <div
+                class="flex flex-col gap-md rounded-xl border border-dashed border-desabilitado bg-superficie/50 p-md"
               >
-                Identificar cliente
-              </button>
+                <div class="flex items-center gap-sm text-texto-suave">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    person_off
+                  </span>
+                  <p class="text-corpo text-texto-suave">Nenhum cliente identificado</p>
+                </div>
+                <button
+                  type="button"
+                  data-testid="identify-customer-btn"
+                  class="inline-flex w-full items-center justify-center gap-xs rounded-xl border border-primaria/40 bg-superficie px-md py-sm text-corpo-destaque text-primaria shadow-2xs transition-all hover:border-primaria hover:bg-primaria/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado"
+                  [disabled]="creatingSale()"
+                  (click)="openCustomerModal()"
+                >
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    person_search
+                  </span>
+                  <span>Identificar cliente</span>
+                </button>
+              </div>
             }
           </section>
 
-          <section class="flex flex-col gap-md rounded-lg bg-superficie p-lg shadow">
-            <h2 class="text-titulo-secao text-texto">Resumo da Venda</h2>
+          <section class="glass-card flex flex-col gap-md rounded-2xl p-lg">
+            <div
+              class="flex items-center justify-between border-b border-desabilitado/40 pb-sm"
+            >
+              <h2 class="text-titulo-secao text-texto">Resumo da Venda</h2>
+              <span class="text-legenda font-medium text-texto-suave">Simulador</span>
+            </div>
 
-            <div class="flex flex-col gap-sm border-b border-desabilitado pb-md text-corpo">
+            <div class="flex flex-col gap-sm text-corpo">
               <div class="flex items-center justify-between text-texto-suave">
                 <span>Itens:</span>
-                <span class="text-texto">{{ cartItemCount() }} unidades</span>
+                <span class="tnum font-semibold text-texto">{{ cartItemCount() }} unidades</span>
               </div>
               <div class="flex items-center justify-between text-texto-suave">
                 <span>Subtotal (preço × qtd):</span>
-                <span class="text-texto">{{ formatCents(cartTotalCents()) }}</span>
+                <span class="tnum font-semibold text-texto">
+                  {{ formatCents(cartTotalCents()) }}
+                </span>
               </div>
             </div>
 
-            <div class="flex flex-col gap-xs rounded-md bg-fundo p-md">
+            <div
+              class="flex flex-col gap-xs rounded-xl border border-primaria/20 bg-primaria/10 p-md"
+            >
               <div class="flex items-center justify-between">
-                <span class="text-legenda font-semibold text-texto-suave">TOTAL A PAGAR</span>
+                <span class="text-legenda font-bold tracking-wider text-primaria uppercase">
+                  TOTAL A PAGAR
+                </span>
                 <span
-                  class="rounded bg-primaria/10 px-sm py-xs text-legenda font-semibold text-primaria"
+                  class="rounded-md bg-primaria/15 px-sm py-0.5 text-legenda font-bold text-primaria"
                 >
                   BRL
                 </span>
               </div>
-              <p class="text-valor-destaque text-primaria">{{ formatCents(cartTotalCents()) }}</p>
+              <p class="tnum text-valor-destaque tracking-tight text-primaria">
+                {{ formatCents(cartTotalCents()) }}
+              </p>
             </div>
 
             @if (saleError(); as message) {
-              <p class="text-corpo text-perigo" role="alert">{{ message }}</p>
+              <p
+                class="rounded-xl border border-perigo/30 bg-perigo/10 px-md py-sm text-corpo text-perigo"
+                role="alert"
+              >
+                {{ message }}
+              </p>
             }
 
-            <button
-              type="button"
-              data-testid="proceed-payment"
-              class="w-full rounded-md bg-primaria px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
-              [disabled]="creatingSale() || cart().length === 0"
-              (click)="proceedToPayment()"
-            >
-              @if (creatingSale()) {
-                Criando venda...
-              } @else {
-                Prosseguir para pagamento [F9]
-              }
-            </button>
+            <div class="flex flex-col gap-sm pt-xs">
+              <button
+                type="button"
+                data-testid="proceed-payment"
+                class="inline-flex h-14 w-full items-center justify-center gap-sm rounded-xl bg-primaria px-lg text-corpo-destaque text-superficie shadow-lg shadow-primaria/25 transition-all hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
+                [disabled]="creatingSale() || cart().length === 0"
+                (click)="proceedToPayment()"
+              >
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">
+                  payments
+                </span>
+                @if (creatingSale()) {
+                  <span>Criando venda...</span>
+                } @else {
+                  <span>Prosseguir para pagamento [F9]</span>
+                }
+              </button>
 
-            <button
-              type="button"
-              data-testid="cancel-cart-btn"
-              class="w-full rounded-md border border-perigo px-md py-sm text-corpo-destaque text-perigo hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:text-desabilitado"
-              [disabled]="creatingSale() || cart().length === 0"
-              (click)="openCancelCartConfirm()"
-            >
-              Cancelar venda [F8]
-            </button>
+              <button
+                type="button"
+                data-testid="cancel-cart-btn"
+                class="inline-flex h-11 w-full items-center justify-center gap-xs rounded-xl border border-perigo/25 bg-perigo/10 px-md text-corpo-destaque text-perigo transition-all hover:bg-perigo/15 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:bg-desabilitado/20 disabled:text-desabilitado"
+                [disabled]="creatingSale() || cart().length === 0"
+                (click)="openCancelCartConfirm()"
+              >
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cancel</span>
+                <span>Cancelar venda [F8]</span>
+              </button>
+            </div>
           </section>
         </aside>
       </div>
     } @else if (sale(); as currentSale) {
-      <h1 class="text-titulo-pagina text-texto">Caixa</h1>
-      <section class="flex flex-col gap-md rounded-lg bg-superficie p-lg shadow">
-        <div class="flex flex-wrap items-center justify-between gap-md border-b border-desabilitado pb-md">
-          <div>
-            <h2 class="text-titulo-secao text-texto">Venda #{{ currentSale.number }}</h2>
-            <p class="text-valor-destaque text-texto">{{ formatCents(currentSale.totalCents) }}</p>
+      <div
+        class="glass-panel flex flex-wrap items-center justify-between gap-sm rounded-2xl px-lg py-sm"
+      >
+        <div class="flex flex-wrap items-center gap-sm text-legenda">
+          <span
+            class="inline-flex items-center gap-xs rounded-lg bg-superficie/70 px-sm py-xs font-semibold text-texto-suave"
+          >
+            <span
+              class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-sucesso/15 text-sucesso"
+            >
+              1
+            </span>
+            Caixa
+          </span>
+          <span class="text-texto-suave" aria-hidden="true">/</span>
+          <span
+            class="inline-flex items-center gap-xs rounded-lg px-sm py-xs font-semibold"
+            [class.bg-primaria]="currentSale.status === 'OPEN' || currentSale.status === 'PENDING'"
+            [class.text-superficie]="
+              currentSale.status === 'OPEN' || currentSale.status === 'PENDING'
+            "
+            [class.bg-superficie/70]="
+              currentSale.status === 'COMPLETED' || currentSale.status === 'CANCELED'
+            "
+            [class.text-texto-suave]="
+              currentSale.status === 'COMPLETED' || currentSale.status === 'CANCELED'
+            "
+          >
+            <span
+              class="inline-flex h-5 w-5 items-center justify-center rounded-full"
+              [class.bg-superficie]="
+                currentSale.status === 'OPEN' || currentSale.status === 'PENDING'
+              "
+              [class.text-primaria]="
+                currentSale.status === 'OPEN' || currentSale.status === 'PENDING'
+              "
+              [class.bg-sucesso/15]="currentSale.status === 'COMPLETED'"
+              [class.text-sucesso]="currentSale.status === 'COMPLETED'"
+              [class.bg-perigo/15]="currentSale.status === 'CANCELED'"
+              [class.text-perigo]="currentSale.status === 'CANCELED'"
+            >
+              2
+            </span>
+            Pagamento
+          </span>
+          <span class="text-texto-suave" aria-hidden="true">/</span>
+          <span
+            class="inline-flex items-center gap-xs rounded-lg px-sm py-xs font-semibold"
+            [class.bg-primaria]="
+              currentSale.status === 'COMPLETED' || currentSale.status === 'CANCELED'
+            "
+            [class.text-superficie]="
+              currentSale.status === 'COMPLETED' || currentSale.status === 'CANCELED'
+            "
+            [class.bg-superficie/70]="
+              currentSale.status === 'OPEN' || currentSale.status === 'PENDING'
+            "
+            [class.text-texto-suave]="
+              currentSale.status === 'OPEN' || currentSale.status === 'PENDING'
+            "
+          >
+            <span
+              class="inline-flex h-5 w-5 items-center justify-center rounded-full"
+              [class.bg-superficie]="
+                currentSale.status === 'COMPLETED' || currentSale.status === 'CANCELED'
+              "
+              [class.text-primaria]="
+                currentSale.status === 'COMPLETED' || currentSale.status === 'CANCELED'
+              "
+              [class.bg-fundo]="currentSale.status === 'OPEN' || currentSale.status === 'PENDING'"
+              [class.text-texto-suave]="
+                currentSale.status === 'OPEN' || currentSale.status === 'PENDING'
+              "
+            >
+              3
+            </span>
+            Conclusão
+          </span>
+        </div>
+
+        <h1 class="text-legenda font-semibold text-texto-suave">Caixa · Terminal 01</h1>
+      </div>
+
+      <section class="glass-panel flex flex-col gap-lg rounded-2xl p-lg">
+        <div
+          class="flex flex-wrap items-center justify-between gap-md border-b border-desabilitado/40 pb-md"
+        >
+          <div class="flex flex-col gap-xs">
+            <div class="flex flex-wrap items-center gap-sm">
+              <h2 class="tnum text-titulo-pagina text-texto">Venda #{{ currentSale.number }}</h2>
+              @if (currentSale.status === 'OPEN') {
+                <span
+                  data-testid="sale-status-badge"
+                  class="inline-flex items-center gap-xs rounded-full border border-primaria/30 bg-primaria/10 px-md py-xs text-legenda font-semibold text-primaria"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="h-4 w-4 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="9" cy="20" r="1" />
+                    <circle cx="18" cy="20" r="1" />
+                    <path d="M2 3h3l2.4 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 7H6" />
+                  </svg>
+                  Venda aberta
+                </span>
+              } @else if (currentSale.status === 'PENDING') {
+                <span
+                  data-testid="sale-status-badge"
+                  class="inline-flex items-center gap-xs rounded-full border border-alerta/30 bg-alerta/10 px-md py-xs text-legenda font-semibold text-alerta"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="h-4 w-4 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                  Pendente — aguardando pagamento
+                </span>
+              } @else if (currentSale.status === 'COMPLETED') {
+                <span
+                  data-testid="sale-status-badge"
+                  class="inline-flex items-center gap-xs rounded-full border border-sucesso/30 bg-sucesso/10 px-md py-xs text-legenda font-semibold text-sucesso"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="h-4 w-4 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  Concluída
+                </span>
+              } @else {
+                <span
+                  data-testid="sale-status-badge"
+                  class="inline-flex items-center gap-xs rounded-full border border-perigo/30 bg-perigo/10 px-md py-xs text-legenda font-semibold text-perigo"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="h-4 w-4 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                  Cancelada — nenhum valor recebido
+                </span>
+              }
+            </div>
+
+            @if (activeSaleCustomer(); as customer) {
+              <div class="flex flex-wrap items-center gap-sm text-legenda text-texto-suave">
+                <span class="inline-flex items-center gap-xs font-medium text-texto">
+                  <span
+                    class="material-symbols-outlined text-[16px] text-primaria"
+                    aria-hidden="true"
+                  >
+                    person
+                  </span>
+                  {{ customer.name }}
+                </span>
+                <span class="tnum">(CPF {{ formatCpf(customer.cpf) }})</span>
+              </div>
+            }
           </div>
 
-          @if (currentSale.status === 'OPEN') {
-            <span
-              data-testid="sale-status-badge"
-              class="inline-flex items-center gap-xs rounded-full border border-primaria px-md py-xs text-legenda font-semibold text-primaria"
-            >
-              <svg
-                aria-hidden="true"
-                class="h-4 w-4 shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <circle cx="9" cy="20" r="1" />
-                <circle cx="18" cy="20" r="1" />
-                <path d="M2 3h3l2.4 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 7H6" />
-              </svg>
-              Venda aberta
+          <div
+            class="flex flex-col rounded-xl border border-primaria/15 bg-primaria/5 px-lg py-sm sm:items-end"
+          >
+            <span class="text-legenda font-bold tracking-wider text-texto-suave uppercase">
+              TOTAL A PAGAR
             </span>
-          } @else if (currentSale.status === 'PENDING') {
-            <span
-              data-testid="sale-status-badge"
-              class="inline-flex items-center gap-xs rounded-full border border-alerta px-md py-xs text-legenda font-semibold text-alerta"
-            >
-              <svg
-                aria-hidden="true"
-                class="h-4 w-4 shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 7v5l3 2" />
-              </svg>
-              Pendente — aguardando pagamento
-            </span>
-          } @else if (currentSale.status === 'COMPLETED') {
-            <span
-              data-testid="sale-status-badge"
-              class="inline-flex items-center gap-xs rounded-full border border-sucesso px-md py-xs text-legenda font-semibold text-sucesso"
-            >
-              <svg
-                aria-hidden="true"
-                class="h-4 w-4 shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-              Concluída
-            </span>
-          } @else {
-            <span
-              data-testid="sale-status-badge"
-              class="inline-flex items-center gap-xs rounded-full border border-perigo px-md py-xs text-legenda font-semibold text-perigo"
-            >
-              <svg
-                aria-hidden="true"
-                class="h-4 w-4 shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M18 6 6 18" />
-                <path d="m6 6 12 12" />
-              </svg>
-              Cancelada — nenhum valor recebido
-            </span>
-          }
+            <p class="tnum text-valor-destaque text-primaria">
+              {{ formatCents(currentSale.totalCents) }}
+            </p>
+          </div>
         </div>
 
         @if (currentSale.status === 'COMPLETED') {
-          <div class="flex flex-col gap-md rounded-md border border-sucesso p-md">
-            <p class="text-titulo-secao text-sucesso">Venda concluída — pagamento confirmado!</p>
-
-            @if (completedPaymentMethodLabel(); as paymentLabel) {
-              <p data-testid="completed-payment-method" class="text-corpo text-texto">
-                Forma de pagamento confirmada:
-                <strong class="text-corpo-destaque text-texto">{{ paymentLabel }}</strong>
-              </p>
-            } @else {
-              <p class="text-corpo text-texto">
-                O pagamento da venda #{{ currentSale.number }} foi confirmado.
-              </p>
-            }
-
-            @if (
-              lastPayment()?.method === 'CUSTOMER_CREDIT' &&
-              completedCustomerBalanceCents() !== null
-            ) {
-              <p data-testid="completed-customer-balance" class="text-corpo-destaque text-sucesso">
-                Saldo restante do cliente: {{ formatCents(completedCustomerBalanceCents()!) }}
-              </p>
-            }
-
-            <div
-              data-testid="completed-sale-summary"
-              class="flex flex-col gap-sm rounded-md border border-desabilitado bg-fundo p-md"
-            >
-              <h3 class="text-corpo-destaque text-texto">Resumo da venda #{{ currentSale.number }}</h3>
-
-              @if (completedSaleItems().length > 0) {
-                <div class="overflow-x-auto">
-                  <table class="w-full border-collapse text-left">
-                    <thead>
-                      <tr class="border-b border-desabilitado text-legenda text-texto-suave">
-                        <th class="py-xs pr-sm font-semibold">Produto</th>
-                        <th class="py-xs pr-sm font-semibold">Qtd</th>
-                        <th class="py-xs text-right font-semibold">Subtotal</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-desabilitado">
-                      @for (item of completedSaleItems(); track item.id) {
-                        <tr class="text-corpo text-texto">
-                          <td class="py-xs pr-sm text-corpo-destaque text-texto">
-                            {{ item.name }}
-                          </td>
-                          <td class="py-xs pr-sm text-legenda text-texto-suave">
-                            {{ item.quantity }} un
-                          </td>
-                          <td class="py-xs text-right text-corpo-destaque text-texto">
-                            {{ formatCents(item.subtotalCents) }}
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
+          <div
+            class="glass-card mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-sucesso/25"
+          >
+            <div class="h-2 w-full bg-sucesso" aria-hidden="true"></div>
+            <div class="flex flex-col gap-lg p-lg sm:p-xl">
+              <div class="flex flex-col items-center gap-sm text-center">
+                <div
+                  class="flex h-16 w-16 items-center justify-center rounded-full bg-sucesso/10 text-sucesso shadow-inner"
+                >
+                  <span class="material-symbols-outlined text-[38px]" aria-hidden="true">
+                    check_circle
+                  </span>
                 </div>
-              }
+                <p class="text-titulo-secao text-sucesso">Venda concluída — pagamento confirmado!</p>
+
+                @if (completedPaymentMethodLabel(); as paymentLabel) {
+                  <p
+                    data-testid="completed-payment-method"
+                    class="inline-flex items-center gap-xs rounded-full border border-sucesso/20 bg-sucesso/10 px-md py-xs text-corpo text-texto"
+                  >
+                    <span>Forma de pagamento confirmada:</span>
+                    <strong class="text-corpo-destaque text-sucesso">{{ paymentLabel }}</strong>
+                  </p>
+                } @else {
+                  <p class="text-corpo text-texto-suave">
+                    O pagamento da venda #{{ currentSale.number }} foi confirmado.
+                  </p>
+                }
+
+                @if (
+                  lastPayment()?.method === 'CUSTOMER_CREDIT' &&
+                  completedCustomerBalanceCents() !== null
+                ) {
+                  <p
+                    data-testid="completed-customer-balance"
+                    class="tnum rounded-xl border border-sucesso/25 bg-sucesso/10 px-md py-sm text-corpo-destaque text-sucesso"
+                  >
+                    Saldo restante do cliente: {{ formatCents(completedCustomerBalanceCents()!) }}
+                  </p>
+                }
+              </div>
 
               <div
-                class="flex items-center justify-between border-t border-desabilitado pt-sm text-corpo-destaque text-texto"
+                data-testid="completed-sale-summary"
+                class="glass-panel flex flex-col gap-md rounded-xl p-md"
               >
-                <span>Total pago</span>
-                <span class="text-titulo-secao text-sucesso">
-                  {{ formatCents(currentSale.totalCents) }}
-                </span>
-              </div>
-            </div>
+                <div
+                  class="flex items-center justify-between border-b border-desabilitado/40 pb-sm"
+                >
+                  <h3 class="tnum text-corpo-destaque text-texto">
+                    Resumo da venda #{{ currentSale.number }}
+                  </h3>
+                  <span class="text-legenda text-texto-suave">Comprovante</span>
+                </div>
 
-            <div>
-              <button
-                type="button"
-                data-testid="new-sale"
-                class="rounded-md bg-primaria px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
-                (click)="startNewSale()"
-              >
-                Nova venda
-              </button>
+                @if (completedSaleItems().length > 0) {
+                  <div class="overflow-x-auto">
+                    <table class="w-full border-collapse text-left">
+                      <thead>
+                        <tr
+                          class="border-b border-desabilitado/40 text-legenda font-semibold text-texto-suave"
+                        >
+                          <th class="py-xs pr-sm">Produto</th>
+                          <th class="py-xs pr-sm text-center">Qtd</th>
+                          <th class="py-xs text-right">Subtotal</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-desabilitado/30">
+                        @for (item of completedSaleItems(); track item.id) {
+                          <tr class="text-corpo text-texto">
+                            <td class="py-sm pr-sm text-corpo-destaque text-texto">
+                              {{ item.name }}
+                            </td>
+                            <td class="tnum py-sm pr-sm text-center text-legenda text-texto-suave">
+                              {{ item.quantity }} un
+                            </td>
+                            <td class="tnum py-sm text-right text-corpo-destaque text-texto">
+                              {{ formatCents(item.subtotalCents) }}
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+
+                <div
+                  class="flex items-center justify-between border-t border-desabilitado/40 pt-sm text-corpo-destaque text-texto"
+                >
+                  <span>Total pago</span>
+                  <span class="tnum text-titulo-secao font-bold text-sucesso">
+                    {{ formatCents(currentSale.totalCents) }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex justify-center">
+                <button
+                  type="button"
+                  data-testid="new-sale"
+                  class="inline-flex w-full items-center justify-center gap-sm rounded-xl bg-sucesso px-lg py-md text-corpo-destaque text-superficie shadow-md shadow-sucesso/20 transition-all hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sucesso"
+                  (click)="startNewSale()"
+                >
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    add_circle
+                  </span>
+                  <span>Nova venda</span>
+                </button>
+              </div>
             </div>
           </div>
         } @else if (currentSale.status === 'PENDING') {
-          <div class="flex flex-col gap-md rounded-md border border-alerta p-md">
-            @if (isPixPending()) {
-              <p class="text-titulo-secao text-alerta">Aguardando confirmação do PIX</p>
-              <p class="text-corpo text-texto-suave">
-                Peça ao cliente para escanear o QR Code ou copiar o código abaixo. A venda só será
-                concluída após confirmação do gateway.
-              </p>
-
-              @if (lastPayment(); as payment) {
-                @if (payment.qrCodeBase64) {
-                  <div class="flex justify-center py-sm">
-                    <img
-                      [src]="'data:image/png;base64,' + payment.qrCodeBase64"
-                      alt="QR Code PIX"
-                      class="h-56 w-56 rounded-md border border-desabilitado bg-superficie p-sm"
-                    />
-                  </div>
-                }
-
-                @if (payment.qrCode) {
-                  <div class="flex flex-col gap-xs">
-                    <span class="text-legenda text-texto-suave">Código PIX copia e cola</span>
-                    <code
-                      class="block break-all rounded-md border border-desabilitado bg-fundo p-sm text-legenda text-texto"
-                    >
-                      {{ payment.qrCode }}
-                    </code>
-                    <div>
-                      <button
-                        type="button"
-                        data-testid="copy-pix-code"
-                        class="rounded-md border border-primaria px-md py-xs text-corpo-destaque text-primaria hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
-                        (click)="copyPixCode(payment.qrCode)"
-                      >
-                        @if (copiedPixCode()) {
-                          Código copiado
-                        } @else {
-                          Copiar código PIX
-                        }
-                      </button>
-                    </div>
-                  </div>
-                }
-              }
-            } @else if (isCardPending()) {
-              <p class="text-titulo-secao text-alerta">Estamos confirmando o pagamento</p>
-              <p class="text-corpo text-texto-suave">
-                Seu pagamento com cartão está em análise pelo gateway. Esta tela atualiza
-                automaticamente assim que houver confirmação.
-              </p>
-            }
-
-            <div class="flex flex-wrap items-center gap-sm">
+          <div
+            class="glass-modal mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-alerta/30"
+          >
+            <div class="h-2 w-full bg-alerta" aria-hidden="true"></div>
+            <div class="flex flex-col items-center gap-lg p-lg text-center sm:p-xl">
               @if (isPixPending()) {
+                <div
+                  class="inline-flex items-center gap-sm rounded-full border border-alerta/30 bg-alerta/10 px-md py-xs text-legenda font-bold tracking-wide text-alerta uppercase"
+                >
+                  <span class="relative flex h-2.5 w-2.5" aria-hidden="true">
+                    <span
+                      class="absolute inline-flex h-full w-full animate-ping rounded-full bg-alerta opacity-75"
+                    ></span>
+                    <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-alerta"></span>
+                  </span>
+                  <span>Aguardando confirmação do PIX</span>
+                </div>
+
+                <div class="flex flex-col gap-xs">
+                  <p class="tnum text-valor-destaque text-texto">
+                    {{ formatCents(currentSale.totalCents) }}
+                  </p>
+                  <p class="max-w-lg text-corpo text-texto-suave">
+                    Peça ao cliente para escanear o QR Code ou copiar o código abaixo. A venda só
+                    será concluída após confirmação do gateway.
+                  </p>
+                </div>
+
+                @if (lastPayment(); as payment) {
+                  @if (payment.qrCodeBase64) {
+                    <div
+                      class="flex flex-col items-center gap-sm rounded-2xl border border-primaria/20 bg-superficie p-md shadow-lg ring-4 ring-primaria/10"
+                    >
+                      <img
+                        [src]="'data:image/png;base64,' + payment.qrCodeBase64"
+                        alt="QR Code PIX"
+                        class="h-60 w-60 rounded-xl bg-superficie p-xs"
+                      />
+                      <div
+                        class="flex w-full items-center justify-between border-t border-desabilitado/40 pt-sm text-legenda text-texto-suave"
+                      >
+                        <span class="inline-flex items-center gap-xs font-semibold text-sucesso">
+                          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+                            verified
+                          </span>
+                          PIX Dinâmico
+                        </span>
+                        <span class="tnum font-semibold text-texto-suave">Mercado Pago</span>
+                      </div>
+                    </div>
+                  }
+
+                  @if (payment.qrCode) {
+                    <div class="flex w-full max-w-lg flex-col gap-xs text-left">
+                      <span class="text-legenda font-semibold text-texto-suave">
+                        Código PIX copia e cola
+                      </span>
+                      <code
+                        class="glass-input tnum block break-all rounded-xl p-md text-legenda text-texto"
+                      >
+                        {{ payment.qrCode }}
+                      </code>
+                      <div class="pt-xs">
+                        <button
+                          type="button"
+                          data-testid="copy-pix-code"
+                          class="inline-flex w-full items-center justify-center gap-xs rounded-xl border border-primaria/40 bg-superficie/90 px-md py-sm text-corpo-destaque text-primaria shadow-2xs transition-all hover:bg-primaria/5 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+                          (click)="copyPixCode(payment.qrCode)"
+                        >
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                            content_copy
+                          </span>
+                          @if (copiedPixCode()) {
+                            <span>Código copiado</span>
+                          } @else {
+                            <span>Copiar código PIX</span>
+                          }
+                        </button>
+                      </div>
+                    </div>
+                  }
+                }
+
+                <div
+                  class="flex w-full max-w-lg items-center justify-center gap-sm rounded-xl border border-desabilitado/50 bg-superficie/70 px-md py-sm text-legenda text-texto-suave"
+                >
+                  <span class="relative flex h-2 w-2" aria-hidden="true">
+                    <span
+                      class="absolute inline-flex h-full w-full animate-ping rounded-full bg-primaria opacity-75"
+                    ></span>
+                    <span class="relative inline-flex h-2 w-2 rounded-full bg-primaria"></span>
+                  </span>
+                  <span class="animate-pulse font-medium">
+                    Verificando confirmação automaticamente...
+                  </span>
+                </div>
+              } @else if (isCardPending()) {
+                <div
+                  class="flex h-16 w-16 items-center justify-center rounded-full bg-alerta/10 text-alerta"
+                >
+                  <span class="material-symbols-outlined text-[34px]" aria-hidden="true">
+                    hourglass_top
+                  </span>
+                </div>
+                <p class="text-titulo-secao text-alerta">Estamos confirmando o pagamento</p>
+                <p class="max-w-lg text-corpo text-texto-suave">
+                  Seu pagamento com cartão está em análise pelo gateway. Esta tela atualiza
+                  automaticamente assim que houver confirmação.
+                </p>
+              }
+
+              <div
+                class="flex w-full flex-wrap items-center justify-center gap-sm border-t border-desabilitado/40 pt-md"
+              >
+                @if (isPixPending()) {
+                  <button
+                    type="button"
+                    data-testid="reopen-sale-btn"
+                    class="inline-flex items-center gap-xs rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-md shadow-primaria/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
+                    [disabled]="submittingPayment() || cancelingSale() || reopeningSale()"
+                    (click)="openReopenConfirm()"
+                  >
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                      swap_horiz
+                    </span>
+                    <span>Trocar forma de pagamento</span>
+                  </button>
+                }
+
                 <button
                   type="button"
-                  data-testid="reopen-sale-btn"
-                  class="rounded-md border border-primaria px-md py-sm text-corpo-destaque text-primaria hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado"
-                  [disabled]="submittingPayment() || cancelingSale() || reopeningSale()"
-                  (click)="openReopenConfirm()"
+                  data-testid="new-sale"
+                  class="inline-flex items-center gap-xs rounded-xl border border-primaria/40 bg-superficie/80 px-lg py-sm text-corpo-destaque text-primaria transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado"
+                  [disabled]="cancelingSale() || reopeningSale()"
+                  (click)="startNewSale()"
                 >
-                  Trocar forma de pagamento
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    arrow_back
+                  </span>
+                  <span>Voltar ao caixa</span>
                 </button>
-              }
 
-              <button
-                type="button"
-                data-testid="new-sale"
-                class="rounded-md border border-primaria px-md py-sm text-corpo-destaque text-primaria hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado"
-                [disabled]="cancelingSale() || reopeningSale()"
-                (click)="startNewSale()"
-              >
-                Voltar ao caixa
-              </button>
-
-              <button
-                type="button"
-                data-testid="cancel-sale-btn"
-                class="rounded-md border border-perigo px-md py-sm text-corpo-destaque text-perigo hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:text-desabilitado"
-                [disabled]="submittingPayment() || cancelingSale() || reopeningSale()"
-                (click)="openCancelSaleConfirm()"
-              >
-                Cancelar venda
-              </button>
+                <button
+                  type="button"
+                  data-testid="cancel-sale-btn"
+                  class="inline-flex items-center gap-xs rounded-xl border border-perigo/30 bg-perigo/10 px-lg py-sm text-corpo-destaque text-perigo transition-colors hover:bg-perigo/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:text-desabilitado"
+                  [disabled]="submittingPayment() || cancelingSale() || reopeningSale()"
+                  (click)="openCancelSaleConfirm()"
+                >
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    cancel
+                  </span>
+                  <span>Cancelar venda</span>
+                </button>
+              </div>
             </div>
           </div>
         } @else if (currentSale.status === 'OPEN') {
-          <div class="flex flex-wrap gap-sm">
-            <button
-              type="button"
-              data-testid="select-method-card"
-              class="rounded-md px-md py-sm text-corpo-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
-              [class.bg-primaria]="selectedMethod() === 'CARD'"
-              [class.text-superficie]="selectedMethod() === 'CARD'"
-              [class.hover:brightness-90]="selectedMethod() === 'CARD'"
-              [class.border]="selectedMethod() !== 'CARD'"
-              [class.border-primaria]="selectedMethod() !== 'CARD'"
-              [class.text-primaria]="selectedMethod() !== 'CARD'"
-              [class.hover:bg-fundo]="selectedMethod() !== 'CARD'"
-              [disabled]="submittingPayment()"
-              (click)="selectPaymentMethod('CARD')"
-            >
-              Cartão de crédito
-            </button>
+          <div class="flex flex-col gap-md">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[22px] text-primaria" aria-hidden="true">
+                payments
+              </span>
+              <h3 class="text-titulo-secao text-texto">Forma de Pagamento</h3>
+            </div>
 
-            <button
-              type="button"
-              data-testid="select-method-pix"
-              class="rounded-md px-md py-sm text-corpo-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
-              [class.bg-primaria]="selectedMethod() === 'PIX'"
-              [class.text-superficie]="selectedMethod() === 'PIX'"
-              [class.hover:brightness-90]="selectedMethod() === 'PIX'"
-              [class.border]="selectedMethod() !== 'PIX'"
-              [class.border-primaria]="selectedMethod() !== 'PIX'"
-              [class.text-primaria]="selectedMethod() !== 'PIX'"
-              [class.hover:bg-fundo]="selectedMethod() !== 'PIX'"
-              [disabled]="submittingPayment()"
-              (click)="selectPaymentMethod('PIX')"
-            >
-              PIX
-            </button>
+            <div class="grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-3">
+              <button
+                type="button"
+                data-testid="select-method-card"
+                class="glass-card group relative flex flex-col justify-between gap-sm rounded-2xl p-md text-left transition-all hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:opacity-50"
+                [class.ring-2]="selectedMethod() === 'CARD'"
+                [class.ring-primaria]="selectedMethod() === 'CARD'"
+                [class.border-primaria]="selectedMethod() === 'CARD'"
+                [class.bg-primaria/5]="selectedMethod() === 'CARD'"
+                [disabled]="submittingPayment()"
+                (click)="selectPaymentMethod('CARD')"
+              >
+                <div class="flex items-start justify-between gap-sm">
+                  <div class="flex items-center gap-sm">
+                    <div
+                      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
+                    >
+                      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">
+                        credit_card
+                      </span>
+                    </div>
+                    <div class="flex flex-col">
+                      <span class="text-corpo-destaque text-texto">Cartão de crédito</span>
+                      <span class="text-legenda text-texto-suave">Mercado Pago · online</span>
+                    </div>
+                  </div>
+                  @if (selectedMethod() === 'CARD') {
+                    <span
+                      class="material-symbols-outlined shrink-0 text-[22px] text-primaria"
+                      aria-hidden="true"
+                    >
+                      check_circle
+                    </span>
+                  }
+                </div>
+                <p class="text-legenda text-texto-suave">
+                  Cobrança integrada com cartão tokenizado via gateway.
+                </p>
+              </button>
 
-            <button
-              type="button"
-              data-testid="select-method-customer-credit"
-              class="rounded-md px-md py-sm text-corpo-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
-              [class.bg-primaria]="selectedMethod() === 'CUSTOMER_CREDIT'"
-              [class.text-superficie]="selectedMethod() === 'CUSTOMER_CREDIT'"
-              [class.hover:brightness-90]="selectedMethod() === 'CUSTOMER_CREDIT'"
-              [class.border]="selectedMethod() !== 'CUSTOMER_CREDIT'"
-              [class.border-primaria]="selectedMethod() !== 'CUSTOMER_CREDIT'"
-              [class.text-primaria]="selectedMethod() !== 'CUSTOMER_CREDIT'"
-              [class.hover:bg-fundo]="selectedMethod() !== 'CUSTOMER_CREDIT'"
-              [disabled]="submittingPayment()"
-              (click)="selectPaymentMethod('CUSTOMER_CREDIT')"
-            >
-              Crédito do cliente
-            </button>
+              <button
+                type="button"
+                data-testid="select-method-pix"
+                class="glass-card group relative flex flex-col justify-between gap-sm rounded-2xl p-md text-left transition-all hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:opacity-50"
+                [class.ring-2]="selectedMethod() === 'PIX'"
+                [class.ring-primaria]="selectedMethod() === 'PIX'"
+                [class.border-primaria]="selectedMethod() === 'PIX'"
+                [class.bg-primaria/5]="selectedMethod() === 'PIX'"
+                [disabled]="submittingPayment()"
+                (click)="selectPaymentMethod('PIX')"
+              >
+                <div class="flex items-start justify-between gap-sm">
+                  <div class="flex items-center gap-sm">
+                    <div
+                      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
+                    >
+                      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">
+                        qr_code_2
+                      </span>
+                    </div>
+                    <div class="flex flex-col">
+                      <span class="text-corpo-destaque text-texto">PIX</span>
+                      <span class="text-legenda text-texto-suave">QR Code dinâmico</span>
+                    </div>
+                  </div>
+                  @if (selectedMethod() === 'PIX') {
+                    <span
+                      class="material-symbols-outlined shrink-0 text-[22px] text-primaria"
+                      aria-hidden="true"
+                    >
+                      check_circle
+                    </span>
+                  }
+                </div>
+                <p class="text-legenda text-texto-suave">
+                  Gera QR Code instantâneo. Confirmação automática pelo gateway.
+                </p>
+              </button>
 
-            <button
-              type="button"
-              data-testid="select-method-external-credit"
-              class="rounded-md px-md py-sm text-corpo-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
-              [class.bg-primaria]="selectedMethod() === 'EXTERNAL_CREDIT'"
-              [class.text-superficie]="selectedMethod() === 'EXTERNAL_CREDIT'"
-              [class.hover:brightness-90]="selectedMethod() === 'EXTERNAL_CREDIT'"
-              [class.border]="selectedMethod() !== 'EXTERNAL_CREDIT'"
-              [class.border-primaria]="selectedMethod() !== 'EXTERNAL_CREDIT'"
-              [class.text-primaria]="selectedMethod() !== 'EXTERNAL_CREDIT'"
-              [class.hover:bg-fundo]="selectedMethod() !== 'EXTERNAL_CREDIT'"
-              [disabled]="submittingPayment()"
-              (click)="selectPaymentMethod('EXTERNAL_CREDIT')"
-            >
-              Crédito externo
-            </button>
+              <button
+                type="button"
+                data-testid="select-method-customer-credit"
+                class="glass-card group relative flex flex-col justify-between gap-sm rounded-2xl p-md text-left transition-all hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:opacity-50"
+                [class.ring-2]="selectedMethod() === 'CUSTOMER_CREDIT'"
+                [class.ring-primaria]="selectedMethod() === 'CUSTOMER_CREDIT'"
+                [class.border-primaria]="selectedMethod() === 'CUSTOMER_CREDIT'"
+                [class.bg-primaria/5]="selectedMethod() === 'CUSTOMER_CREDIT'"
+                [disabled]="submittingPayment()"
+                (click)="selectPaymentMethod('CUSTOMER_CREDIT')"
+              >
+                <div class="flex items-start justify-between gap-sm">
+                  <div class="flex items-center gap-sm">
+                    <div
+                      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
+                    >
+                      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">
+                        account_balance_wallet
+                      </span>
+                    </div>
+                    <div class="flex flex-col">
+                      <span class="text-corpo-destaque text-texto">Crédito do cliente</span>
+                      <span class="text-legenda text-texto-suave">Débito interno em carteira</span>
+                    </div>
+                  </div>
+                  @if (selectedMethod() === 'CUSTOMER_CREDIT') {
+                    <span
+                      class="material-symbols-outlined shrink-0 text-[22px] text-primaria"
+                      aria-hidden="true"
+                    >
+                      check_circle
+                    </span>
+                  }
+                </div>
+                <p class="text-legenda text-texto-suave">
+                  Debita o valor diretamente do saldo pré-pago do cliente.
+                </p>
+              </button>
 
-            <button
-              type="button"
-              data-testid="select-method-external-debit"
-              class="rounded-md px-md py-sm text-corpo-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
-              [class.bg-primaria]="selectedMethod() === 'EXTERNAL_DEBIT'"
-              [class.text-superficie]="selectedMethod() === 'EXTERNAL_DEBIT'"
-              [class.hover:brightness-90]="selectedMethod() === 'EXTERNAL_DEBIT'"
-              [class.border]="selectedMethod() !== 'EXTERNAL_DEBIT'"
-              [class.border-primaria]="selectedMethod() !== 'EXTERNAL_DEBIT'"
-              [class.text-primaria]="selectedMethod() !== 'EXTERNAL_DEBIT'"
-              [class.hover:bg-fundo]="selectedMethod() !== 'EXTERNAL_DEBIT'"
-              [disabled]="submittingPayment()"
-              (click)="selectPaymentMethod('EXTERNAL_DEBIT')"
-            >
-              Débito externo
-            </button>
+              <button
+                type="button"
+                data-testid="select-method-external-credit"
+                class="glass-card group relative flex flex-col justify-between gap-sm rounded-2xl p-md text-left transition-all hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:opacity-50"
+                [class.ring-2]="selectedMethod() === 'EXTERNAL_CREDIT'"
+                [class.ring-primaria]="selectedMethod() === 'EXTERNAL_CREDIT'"
+                [class.border-primaria]="selectedMethod() === 'EXTERNAL_CREDIT'"
+                [class.bg-primaria/5]="selectedMethod() === 'EXTERNAL_CREDIT'"
+                [disabled]="submittingPayment()"
+                (click)="selectPaymentMethod('EXTERNAL_CREDIT')"
+              >
+                <div class="flex items-start justify-between gap-sm">
+                  <div class="flex items-center gap-sm">
+                    <div
+                      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
+                    >
+                      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">
+                        point_of_sale
+                      </span>
+                    </div>
+                    <div class="flex flex-col">
+                      <span class="text-corpo-destaque text-texto">Crédito externo</span>
+                      <span class="text-legenda text-texto-suave">Máquina POS física</span>
+                    </div>
+                  </div>
+                  @if (selectedMethod() === 'EXTERNAL_CREDIT') {
+                    <span
+                      class="material-symbols-outlined shrink-0 text-[22px] text-primaria"
+                      aria-hidden="true"
+                    >
+                      check_circle
+                    </span>
+                  }
+                </div>
+                <p class="text-legenda text-texto-suave">
+                  O operador confirma o resultado exibido na maquininha.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                data-testid="select-method-external-debit"
+                class="glass-card group relative flex flex-col justify-between gap-sm rounded-2xl p-md text-left transition-all hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:opacity-50"
+                [class.ring-2]="selectedMethod() === 'EXTERNAL_DEBIT'"
+                [class.ring-primaria]="selectedMethod() === 'EXTERNAL_DEBIT'"
+                [class.border-primaria]="selectedMethod() === 'EXTERNAL_DEBIT'"
+                [class.bg-primaria/5]="selectedMethod() === 'EXTERNAL_DEBIT'"
+                [disabled]="submittingPayment()"
+                (click)="selectPaymentMethod('EXTERNAL_DEBIT')"
+              >
+                <div class="flex items-start justify-between gap-sm">
+                  <div class="flex items-center gap-sm">
+                    <div
+                      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
+                    >
+                      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">
+                        contactless
+                      </span>
+                    </div>
+                    <div class="flex flex-col">
+                      <span class="text-corpo-destaque text-texto">Débito externo</span>
+                      <span class="text-legenda text-texto-suave">Máquina POS física</span>
+                    </div>
+                  </div>
+                  @if (selectedMethod() === 'EXTERNAL_DEBIT') {
+                    <span
+                      class="material-symbols-outlined shrink-0 text-[22px] text-primaria"
+                      aria-hidden="true"
+                    >
+                      check_circle
+                    </span>
+                  }
+                </div>
+                <p class="text-legenda text-texto-suave">
+                  O operador confirma o resultado exibido na maquininha.
+                </p>
+              </button>
+            </div>
           </div>
 
           @if (declinedMessage(); as message) {
             <div
               data-testid="payment-declined-alert"
-              class="flex flex-col gap-sm rounded-md border border-perigo p-md"
+              class="flex flex-col gap-sm rounded-2xl border border-perigo/30 bg-perigo/10 p-md"
               role="alert"
             >
-              <p class="text-corpo-destaque text-perigo">{{ message }}</p>
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[22px] text-perigo" aria-hidden="true">
+                  error
+                </span>
+                <p class="text-corpo-destaque text-perigo">{{ message }}</p>
+              </div>
               @if (isCardDeclined()) {
                 <div>
                   <button
                     type="button"
                     data-testid="retry-card"
-                    class="rounded-md border border-primaria px-md py-xs text-corpo-destaque text-primaria hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+                    class="inline-flex items-center gap-xs rounded-xl border border-primaria/40 bg-superficie px-md py-xs text-corpo-destaque text-primaria transition-colors hover:bg-primaria/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
                     (click)="retryCardPayment()"
                   >
-                    Tentar novamente com cartão
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                      refresh
+                    </span>
+                    <span>Tentar novamente com cartão</span>
                   </button>
                 </div>
               }
@@ -799,36 +1344,61 @@
           }
 
           @if (paymentError(); as message) {
-            <p class="text-corpo text-perigo" role="alert">{{ message }}</p>
+            <p
+              class="rounded-xl border border-perigo/30 bg-perigo/10 px-md py-sm text-corpo text-perigo"
+              role="alert"
+            >
+              {{ message }}
+            </p>
           }
 
           @if (selectedMethod() === 'CARD') {
-            <div class="flex flex-col gap-sm">
+            <div class="glass-card flex flex-col gap-md rounded-2xl p-lg">
               @if (brickLoading()) {
                 <p class="text-corpo text-texto-suave">Carregando formulário de cartão...</p>
               }
               @if (submittingPayment()) {
                 <p class="text-corpo text-texto-suave">Processando pagamento...</p>
               }
-              <div id="card-payment-brick-container"></div>
+              <div
+                class="rounded-xl border border-desabilitado/40 bg-superficie p-md"
+              >
+                <div id="card-payment-brick-container"></div>
+              </div>
             </div>
           } @else if (selectedMethod() === 'PIX') {
-            <div class="flex flex-col gap-md">
-              <p class="text-corpo text-texto-suave">
-                Gere o QR Code PIX para o valor de {{ formatCents(currentSale.totalCents) }}.
+            <div
+              class="glass-card flex flex-col items-center gap-md rounded-2xl p-lg text-center"
+            >
+              <div
+                class="flex h-16 w-16 items-center justify-center rounded-2xl bg-primaria/10 text-primaria"
+              >
+                <span class="material-symbols-outlined text-[34px]" aria-hidden="true">
+                  qr_code_2
+                </span>
+              </div>
+              <p class="tnum text-corpo text-texto-suave">
+                Gere o QR Code PIX para o valor de
+                <strong class="text-corpo-destaque text-texto">
+                  {{ formatCents(currentSale.totalCents) }}
+                </strong>
+                .
               </p>
               <div>
                 <button
                   type="button"
                   data-testid="generate-pix"
-                  class="rounded-md bg-primaria px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
+                  class="inline-flex items-center gap-xs rounded-xl bg-primaria px-xl py-md text-corpo-destaque text-superficie shadow-md shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
                   [disabled]="submittingPayment()"
                   (click)="generatePix()"
                 >
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    qr_code_2
+                  </span>
                   @if (submittingPayment()) {
-                    Gerando PIX...
+                    <span>Gerando PIX...</span>
                   } @else {
-                    Gerar QR Code PIX
+                    <span>Gerar QR Code PIX</span>
                   }
                 </button>
               </div>
@@ -836,68 +1406,105 @@
           } @else if (selectedExternalMethod()) {
             <div
               data-testid="external-payment-panel"
-              class="flex flex-col gap-md rounded-md border border-desabilitado bg-fundo p-md"
+              class="glass-card flex flex-col gap-md rounded-2xl p-lg"
             >
-              <div class="flex flex-col gap-xs">
-                <p class="text-titulo-secao text-texto">
-                  {{ selectedExternalMethodLabel() }} — máquina externa
-                </p>
-                <p class="text-corpo text-texto-suave">
-                  Realize a cobrança de {{ formatCents(currentSale.totalCents) }} na maquininha e
-                  confirme abaixo o resultado exibido no terminal externo.
-                </p>
+              <div class="flex items-start gap-sm">
+                <div
+                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
+                >
+                  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">
+                    point_of_sale
+                  </span>
+                </div>
+                <div class="flex flex-col gap-xs">
+                  <p class="text-titulo-secao text-texto">
+                    {{ selectedExternalMethodLabel() }} — máquina externa
+                  </p>
+                  <p class="tnum text-corpo text-texto-suave">
+                    Realize a cobrança de {{ formatCents(currentSale.totalCents) }} na maquininha e
+                    confirme abaixo o resultado exibido no terminal externo.
+                  </p>
+                </div>
               </div>
 
-              <div class="flex flex-wrap gap-sm">
+              <div
+                class="flex items-center gap-sm rounded-xl border border-primaria/15 bg-primaria/5 px-md py-sm text-legenda text-texto-suave"
+              >
+                <span class="material-symbols-outlined text-[16px] text-primaria" aria-hidden="true">
+                  info
+                </span>
+                <span>Sem a sua confirmação explícita, a venda não é finalizada.</span>
+              </div>
+
+              <div class="flex flex-wrap gap-sm pt-xs">
                 <button
                   type="button"
                   data-testid="external-approve-btn"
-                  class="rounded-md bg-sucesso px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sucesso disabled:bg-desabilitado disabled:text-texto-suave"
+                  class="inline-flex items-center gap-xs rounded-xl bg-sucesso px-lg py-sm text-corpo-destaque text-superficie shadow-md shadow-sucesso/20 transition-all hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sucesso disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
                   [disabled]="submittingPayment()"
                   (click)="submitExternalPayment(true)"
                 >
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    check_circle
+                  </span>
                   @if (submittingPayment()) {
-                    Registrando...
+                    <span>Registrando...</span>
                   } @else {
-                    Aprovado na máquina
+                    <span>Aprovado na máquina</span>
                   }
                 </button>
 
                 <button
                   type="button"
                   data-testid="external-decline-btn"
-                  class="rounded-md bg-perigo px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:bg-desabilitado disabled:text-texto-suave"
+                  class="inline-flex items-center gap-xs rounded-xl border-2 border-perigo bg-perigo/5 px-lg py-sm text-corpo-destaque text-perigo transition-all hover:bg-perigo/15 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:bg-desabilitado/20 disabled:text-texto-suave"
                   [disabled]="submittingPayment()"
                   (click)="submitExternalPayment(false)"
                 >
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    cancel
+                  </span>
                   @if (submittingPayment()) {
-                    Registrando...
+                    <span>Registrando...</span>
                   } @else {
-                    Não aprovado na máquina
+                    <span>Não aprovado na máquina</span>
                   }
                 </button>
               </div>
             </div>
           } @else {
             @if (activeSaleCustomer(); as customer) {
-              <div class="flex flex-col gap-md rounded-md border border-desabilitado bg-fundo p-md">
+              <div class="glass-card flex flex-col gap-md rounded-2xl p-lg">
                 <div class="flex flex-wrap items-center justify-between gap-sm">
-                  <div>
-                    <p class="text-corpo-destaque text-texto">{{ customer.name }}</p>
-                    <p class="text-legenda text-texto-suave">CPF: {{ formatCpf(customer.cpf) }}</p>
+                  <div class="flex items-center gap-sm">
+                    <div
+                      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
+                    >
+                      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">
+                        account_balance_wallet
+                      </span>
+                    </div>
+                    <div>
+                      <p class="text-corpo-destaque text-texto">{{ customer.name }}</p>
+                      <p class="tnum text-legenda text-texto-suave">
+                        CPF: {{ formatCpf(customer.cpf) }}
+                      </p>
+                    </div>
                   </div>
                   <div class="text-right">
                     <p class="text-legenda text-texto-suave">Saldo atual</p>
-                    <p class="text-corpo-destaque text-texto">
+                    <p class="tnum text-titulo-secao font-bold text-texto">
                       {{ formatCents(customer.balanceCents) }}
                     </p>
                   </div>
                 </div>
 
                 @if (customer.balanceCents < currentSale.totalCents) {
-                  <div class="flex items-center justify-between border-t border-desabilitado pt-sm">
+                  <div
+                    class="flex items-center justify-between border-t border-desabilitado/40 pt-sm"
+                  >
                     <span class="text-corpo text-texto-suave">Valor da venda</span>
-                    <span class="text-corpo-destaque text-texto">
+                    <span class="tnum text-corpo-destaque text-texto">
                       {{ formatCents(currentSale.totalCents) }}
                     </span>
                   </div>
@@ -905,7 +1512,7 @@
                   <p
                     role="alert"
                     data-testid="credit-insufficient-balance"
-                    class="rounded-md border border-perigo bg-perigo/10 px-md py-sm text-corpo-destaque text-perigo"
+                    class="rounded-xl border border-perigo/30 bg-perigo/10 px-md py-sm text-corpo-destaque text-perigo"
                   >
                     Saldo insuficiente — o saldo não será alterado
                   </p>
@@ -914,23 +1521,27 @@
                     <button
                       type="button"
                       data-testid="confirm-customer-credit"
-                      class="rounded-md bg-primaria px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave"
+                      class="inline-flex items-center gap-xs rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie disabled:bg-desabilitado disabled:text-texto-suave"
                       disabled
                     >
                       Debitar {{ formatCents(currentSale.totalCents) }} do crédito
                     </button>
                   </div>
                 } @else {
-                  <div class="flex flex-col gap-xs border-t border-desabilitado pt-sm">
+                  <div
+                    class="flex flex-col gap-xs rounded-xl border border-desabilitado/40 bg-superficie/70 p-md"
+                  >
                     <div class="flex items-center justify-between">
                       <span class="text-corpo text-texto-suave">Valor a debitar</span>
-                      <span class="text-corpo-destaque text-texto">
+                      <span class="tnum text-corpo-destaque text-texto">
                         {{ formatCents(currentSale.totalCents) }}
                       </span>
                     </div>
-                    <div class="flex items-center justify-between">
+                    <div
+                      class="flex items-center justify-between border-t border-desabilitado/40 pt-xs"
+                    >
                       <span class="text-corpo text-texto-suave">Saldo restante</span>
-                      <span class="text-corpo-destaque text-sucesso">
+                      <span class="tnum text-corpo-destaque font-bold text-sucesso">
                         {{ formatCents(customer.balanceCents - currentSale.totalCents) }}
                       </span>
                     </div>
@@ -940,14 +1551,17 @@
                     <button
                       type="button"
                       data-testid="confirm-customer-credit"
-                      class="rounded-md bg-primaria px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
+                      class="inline-flex items-center gap-xs rounded-xl bg-primaria px-lg py-md text-corpo-destaque text-superficie shadow-md shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
                       [disabled]="submittingPayment()"
                       (click)="submitCustomerCreditPayment()"
                     >
+                      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">
+                        account_balance_wallet
+                      </span>
                       @if (submittingPayment()) {
-                        Processando...
+                        <span>Processando...</span>
                       } @else {
-                        Debitar {{ formatCents(currentSale.totalCents) }} do crédito
+                        <span>Debitar {{ formatCents(currentSale.totalCents) }} do crédito</span>
                       }
                     </button>
                   </div>
@@ -957,39 +1571,54 @@
               <div
                 role="alert"
                 data-testid="credit-no-customer-warning"
-                class="rounded-md border border-alerta bg-alerta/10 p-md text-corpo text-alerta"
+                class="flex items-center gap-sm rounded-2xl border border-alerta/30 bg-alerta/10 p-md text-corpo font-medium text-alerta"
               >
-                Selecione um cliente para pagar com crédito.
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">info</span>
+                <span>Selecione um cliente para pagar com crédito.</span>
               </div>
             }
           }
 
-          <div class="flex justify-end border-t border-desabilitado pt-md">
+          <div class="flex justify-end border-t border-desabilitado/40 pt-md">
             <button
               type="button"
               data-testid="cancel-sale-btn"
-              class="rounded-md border border-perigo px-md py-sm text-corpo-destaque text-perigo hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:text-desabilitado"
+              class="inline-flex items-center gap-xs rounded-xl border border-perigo/30 bg-perigo/10 px-lg py-sm text-corpo-destaque text-perigo transition-colors hover:bg-perigo/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:text-desabilitado"
               [disabled]="submittingPayment() || cancelingSale()"
               (click)="openCancelSaleConfirm()"
             >
-              Cancelar venda
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cancel</span>
+              <span>Cancelar venda</span>
             </button>
           </div>
         } @else if (currentSale.status === 'CANCELED') {
-          <div class="flex flex-col gap-md rounded-md border border-perigo p-md">
-            <p class="text-titulo-secao text-perigo">Cancelada — nenhum valor recebido</p>
-            <p class="text-corpo text-texto">
-              A venda #{{ currentSale.number }} foi cancelada sem recebimento de valor.
-            </p>
-            <div>
-              <button
-                type="button"
-                data-testid="new-sale"
-                class="rounded-md bg-primaria px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
-                (click)="startNewSale()"
+          <div
+            class="glass-card mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-perigo/25"
+          >
+            <div class="h-2 w-full bg-perigo" aria-hidden="true"></div>
+            <div class="flex flex-col items-center gap-md p-lg text-center sm:p-xl">
+              <div
+                class="flex h-16 w-16 items-center justify-center rounded-full bg-perigo/10 text-perigo shadow-inner"
               >
-                Nova venda
-              </button>
+                <span class="material-symbols-outlined text-[36px]" aria-hidden="true">cancel</span>
+              </div>
+              <p class="text-titulo-secao text-perigo">Cancelada — nenhum valor recebido</p>
+              <p class="max-w-md text-corpo text-texto-suave">
+                A venda #{{ currentSale.number }} foi cancelada sem recebimento de valor.
+              </p>
+              <div class="w-full pt-sm">
+                <button
+                  type="button"
+                  data-testid="new-sale"
+                  class="inline-flex w-full items-center justify-center gap-sm rounded-xl bg-primaria px-lg py-md text-corpo-destaque text-superficie shadow-md shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+                  (click)="startNewSale()"
+                >
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    add_circle
+                  </span>
+                  <span>Nova venda</span>
+                </button>
+              </div>
             </div>
           </div>
         }
@@ -1003,16 +1632,20 @@
       aria-modal="true"
       aria-labelledby="search-product-modal-title"
       data-testid="search-product-modal"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-texto/35 p-md backdrop-blur-md"
     >
       <div
-        class="flex max-h-[85vh] w-full max-w-2xl flex-col gap-md rounded-2xl border border-desabilitado bg-superficie p-lg shadow-xl"
+        class="glass-modal flex max-h-[85vh] w-full max-w-xl flex-col gap-md rounded-2xl p-lg"
       >
-        <div class="flex items-start justify-between gap-md border-b border-desabilitado pb-md">
+        <div
+          class="flex items-start justify-between gap-md border-b border-desabilitado/40 pb-md"
+        >
           <div class="flex items-start gap-sm">
-            <span class="material-symbols-outlined text-primaria" aria-hidden="true">
-              search
-            </span>
+            <div
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
+            >
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+            </div>
             <div>
               <h2 id="search-product-modal-title" class="text-titulo-secao text-texto">
                 Buscar produto por nome
@@ -1025,7 +1658,7 @@
 
           <div class="flex items-center gap-sm">
             <span
-              class="rounded border border-desabilitado bg-fundo px-sm py-xs text-legenda text-texto-suave"
+              class="rounded-lg border border-desabilitado/60 bg-superficie/70 px-sm py-xs text-legenda text-texto-suave"
             >
               Esc para fechar
             </span>
@@ -1048,25 +1681,23 @@
             data-testid="search-product-input"
             placeholder="Digite o nome do produto..."
             aria-label="Nome do produto"
-            class="flex-1 rounded-md border border-desabilitado bg-superficie px-md py-sm text-corpo text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+            class="glass-input flex-1 rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
             [ngModel]="searchTerm()"
             (ngModelChange)="searchTerm.set($event)"
             (keydown.enter)="runProductSearch()"
           />
           <div class="flex items-center gap-xs">
-            <span class="text-legenda text-texto-suave">Unidades</span>
+            <span class="text-legenda font-medium text-texto-suave">Unidades</span>
             <div
-              class="inline-flex w-fit items-center rounded-md bg-superficie"
+              class="glass-input inline-flex w-fit items-center rounded-xl p-0.5"
               [class.border-2]="!!quantityError()"
               [class.border-perigo]="!!quantityError()"
-              [class.border]="!quantityError()"
-              [class.border-desabilitado]="!quantityError()"
             >
               <button
                 type="button"
                 data-testid="modal-qty-decrease"
                 aria-label="Diminuir unidades no modal"
-                class="px-sm py-sm text-corpo-destaque text-texto hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-corpo-destaque text-texto transition-colors hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
                 (click)="decreaseInputQuantity()"
               >
                 -
@@ -1077,7 +1708,7 @@
                 name="modalQuantityInput"
                 data-testid="modal-quantity-input"
                 aria-label="Unidades"
-                class="w-14 border-x border-desabilitado bg-superficie px-xs py-sm text-center text-corpo-destaque text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+                class="tnum w-12 border-0 bg-transparent px-xs py-xs text-center text-corpo-destaque text-texto focus:outline-none"
                 [ngModel]="quantityInput()"
                 (ngModelChange)="onQuantityChange($event)"
               />
@@ -1085,7 +1716,7 @@
                 type="button"
                 data-testid="modal-qty-increase"
                 aria-label="Aumentar unidades no modal"
-                class="px-sm py-sm text-corpo-destaque text-texto hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-corpo-destaque text-texto transition-colors hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
                 (click)="increaseInputQuantity()"
               >
                 +
@@ -1095,7 +1726,7 @@
           <button
             type="button"
             data-testid="run-product-search"
-            class="rounded-md bg-primaria px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
+            class="rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
             [disabled]="searchingProducts()"
             (click)="runProductSearch()"
           >
@@ -1103,7 +1734,7 @@
           </button>
           @if (!searchingProducts() && !searchError() && searchResults().length > 0) {
             <span
-              class="rounded-full bg-fundo px-sm py-xs text-legenda font-semibold text-texto-suave"
+              class="tnum rounded-full border border-primaria/20 bg-primaria/10 px-sm py-xs text-legenda font-semibold text-primaria"
             >
               {{ searchResults().length }} encontrados
             </span>
@@ -1111,7 +1742,11 @@
         </div>
 
         @if (quantityError(); as message) {
-          <p role="alert" data-testid="modal-quantity-error" class="text-legenda text-perigo">
+          <p
+            role="alert"
+            data-testid="modal-quantity-error"
+            class="rounded-xl border border-perigo/30 bg-perigo/10 px-md py-xs text-legenda font-semibold text-perigo"
+          >
             {{ message }}
           </p>
         }
@@ -1120,35 +1755,45 @@
           @if (searchingProducts()) {
             <p class="py-lg text-center text-corpo text-texto-suave">Buscando produtos...</p>
           } @else if (searchError(); as message) {
-            <p role="alert" data-testid="search-error" class="text-corpo text-perigo">
+            <p
+              role="alert"
+              data-testid="search-error"
+              class="rounded-xl border border-perigo/30 bg-perigo/10 p-md text-corpo text-perigo"
+            >
               {{ message }}
             </p>
           } @else if (hasSearched() && searchResults().length === 0) {
-            <div class="flex flex-col items-center gap-sm py-xl text-center text-texto-suave">
-              <span class="material-symbols-outlined text-[32px]" aria-hidden="true">
-                search_off
-              </span>
-              <p class="text-corpo">Nenhum produto encontrado.</p>
+            <div
+              class="flex flex-col items-center gap-sm rounded-xl bg-superficie/60 py-xl text-center text-texto-suave"
+            >
+              <div
+                class="flex h-14 w-14 items-center justify-center rounded-2xl bg-fundo text-texto-suave"
+              >
+                <span class="material-symbols-outlined text-[30px]" aria-hidden="true">
+                  search_off
+                </span>
+              </div>
+              <p class="text-corpo font-medium text-texto">Nenhum produto encontrado.</p>
             </div>
           } @else {
             <ul class="flex flex-col gap-sm">
               @for (product of searchResults(); track product.id) {
                 <li
-                  class="flex flex-wrap items-center justify-between gap-md rounded-lg border border-desabilitado bg-fundo p-md"
+                  class="glass-panel flex flex-wrap items-center justify-between gap-md rounded-xl p-md transition-colors hover:bg-superficie"
                 >
                   <div class="flex flex-col gap-xs">
                     <span class="text-corpo-destaque text-texto">{{ product.name }}</span>
-                    <span class="text-legenda text-texto-suave">
+                    <span class="tnum text-legenda text-texto-suave">
                       EAN-13: {{ product.barcode }}
                     </span>
                   </div>
 
                   <div class="flex items-center gap-md">
                     <div class="flex flex-col items-end">
-                      <span class="text-corpo-destaque text-texto">
+                      <span class="tnum text-corpo-destaque text-texto">
                         {{ formatCents(product.priceCents) }}
                       </span>
-                      <span class="text-legenda text-texto-suave">
+                      <span class="tnum text-legenda text-texto-suave">
                         Total {{ effectivePreviewQuantity() }} un:
                         {{ formatCents(product.priceCents * effectivePreviewQuantity()) }}
                       </span>
@@ -1156,7 +1801,7 @@
                     <button
                       type="button"
                       [attr.data-testid]="'select-search-product-' + product.id"
-                      class="rounded-md bg-primaria px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+                      class="rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
                       (click)="selectSearchedProduct(product)"
                     >
                       Adicionar {{ effectivePreviewQuantity() }} un.
@@ -1177,18 +1822,24 @@
       aria-modal="true"
       aria-labelledby="customer-modal-title"
       data-testid="customer-modal"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-texto/35 p-md backdrop-blur-md"
       (click)="onCustomerModalBackdropClick($event)"
       (keydown.escape)="closeCustomerModal()"
     >
       <div
-        class="flex max-h-[85vh] w-full max-w-2xl flex-col gap-md rounded-2xl border border-desabilitado bg-superficie p-lg shadow-xl"
+        class="glass-modal flex max-h-[85vh] w-full max-w-xl flex-col gap-md rounded-2xl p-lg"
       >
-        <div class="flex items-start justify-between gap-md border-b border-desabilitado pb-md">
+        <div
+          class="flex items-start justify-between gap-md border-b border-desabilitado/40 pb-md"
+        >
           <div class="flex items-start gap-sm">
-            <span class="material-symbols-outlined text-primaria" aria-hidden="true">
-              person_search
-            </span>
+            <div
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
+            >
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">
+                person_search
+              </span>
+            </div>
             <div>
               <h2 id="customer-modal-title" class="text-titulo-secao text-texto">
                 Identificar cliente na venda
@@ -1201,7 +1852,7 @@
 
           <div class="flex items-center gap-sm">
             <span
-              class="rounded border border-desabilitado bg-fundo px-sm py-xs text-legenda text-texto-suave"
+              class="rounded-lg border border-desabilitado/60 bg-superficie/70 px-sm py-xs text-legenda text-texto-suave"
             >
               Esc para fechar
             </span>
@@ -1223,7 +1874,7 @@
           data-testid="customer-search-input"
           placeholder="Buscar por nome ou CPF..."
           aria-label="Buscar cliente por nome ou CPF"
-          class="w-full rounded-md border border-desabilitado bg-superficie px-md py-sm text-corpo text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+          class="glass-input w-full rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
           [ngModel]="customerSearchTerm()"
           (ngModelChange)="customerSearchTerm.set($event)"
         />
@@ -1233,20 +1884,26 @@
             <p class="py-lg text-center text-corpo text-texto-suave">Carregando clientes...</p>
           } @else if (customerError(); as message) {
             <div class="flex flex-col items-center gap-md py-lg text-center">
-              <p role="alert" data-testid="customer-modal-error" class="text-corpo text-perigo">
+              <p
+                role="alert"
+                data-testid="customer-modal-error"
+                class="rounded-xl border border-perigo/30 bg-perigo/10 px-md py-sm text-corpo text-perigo"
+              >
                 {{ message }}
               </p>
               <button
                 type="button"
                 data-testid="retry-load-customers"
-                class="rounded-md border border-primaria px-md py-sm text-corpo-destaque text-primaria hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+                class="rounded-xl border border-primaria/40 bg-superficie px-md py-sm text-corpo-destaque text-primaria hover:bg-primaria/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
                 (click)="loadCustomers()"
               >
                 Tentar novamente
               </button>
             </div>
           } @else if (filteredCustomers().length === 0) {
-            <div class="flex flex-col items-center gap-sm py-xl text-center text-texto-suave">
+            <div
+              class="flex flex-col items-center gap-sm rounded-xl bg-superficie/60 py-xl text-center text-texto-suave"
+            >
               <span class="material-symbols-outlined text-[32px]" aria-hidden="true">
                 person_off
               </span>
@@ -1259,19 +1916,19 @@
                   <button
                     type="button"
                     [attr.data-testid]="'select-customer-' + customer.id"
-                    class="flex w-full flex-wrap items-center justify-between gap-md rounded-lg border border-desabilitado bg-fundo p-md text-left transition-colors hover:border-primaria focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+                    class="glass-panel flex w-full flex-wrap items-center justify-between gap-md rounded-xl p-md text-left transition-all hover:border-primaria/50 hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
                     (click)="selectCustomer(customer)"
                   >
                     <div class="flex flex-col gap-xs">
                       <span class="text-corpo-destaque text-texto">{{ customer.name }}</span>
-                      <span class="text-legenda text-texto-suave">
+                      <span class="tnum text-legenda text-texto-suave">
                         CPF: {{ formatCpf(customer.cpf) }}
                       </span>
                     </div>
 
                     <div class="flex flex-col items-end">
                       <span class="text-legenda text-texto-suave">Saldo</span>
-                      <span class="text-corpo-destaque text-sucesso">
+                      <span class="tnum text-corpo-destaque text-sucesso">
                         {{ formatCents(customer.balanceCents) }}
                       </span>
                     </div>
@@ -1282,11 +1939,11 @@
           }
         </div>
 
-        <div class="flex justify-end border-t border-desabilitado pt-md">
+        <div class="flex justify-end border-t border-desabilitado/40 pt-md">
           <button
             type="button"
             data-testid="cancel-customer-modal"
-            class="rounded-md border border-desabilitado px-md py-sm text-corpo-destaque text-texto hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+            class="rounded-xl border border-desabilitado/80 bg-superficie/80 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
             (click)="closeCustomerModal()"
           >
             Cancelar
@@ -1302,15 +1959,17 @@
       aria-modal="true"
       aria-labelledby="cancel-confirm-modal-title"
       data-testid="cancel-confirm-modal"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-texto/35 p-md backdrop-blur-md"
       (click)="onCancelModalBackdropClick($event)"
       (keydown.escape)="closeCancelConfirm()"
     >
-      <div
-        class="flex w-full max-w-md flex-col gap-md rounded-2xl border border-desabilitado bg-superficie p-lg shadow-xl"
-      >
-        <div class="flex items-start gap-sm border-b border-desabilitado pb-md">
-          <span class="material-symbols-outlined text-perigo" aria-hidden="true">cancel</span>
+      <div class="glass-modal flex w-full max-w-md flex-col gap-md rounded-2xl p-lg">
+        <div class="flex items-start gap-sm border-b border-desabilitado/40 pb-md">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-perigo/10 text-perigo"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">cancel</span>
+          </div>
           <div>
             <h2 id="cancel-confirm-modal-title" class="text-titulo-secao text-texto">
               @if (mode === 'CART') {
@@ -1330,7 +1989,11 @@
         </div>
 
         @if (cancelError(); as message) {
-          <p role="alert" data-testid="cancel-sale-error" class="text-corpo text-perigo">
+          <p
+            role="alert"
+            data-testid="cancel-sale-error"
+            class="rounded-xl border border-perigo/30 bg-perigo/10 px-md py-sm text-corpo text-perigo"
+          >
             {{ message }}
           </p>
         }
@@ -1339,7 +2002,7 @@
           <button
             type="button"
             data-testid="dismiss-cancel-btn"
-            class="rounded-md border border-desabilitado px-md py-sm text-corpo-destaque text-texto hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
+            class="rounded-xl border border-desabilitado/80 bg-superficie/80 px-md py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
             [disabled]="cancelingSale()"
             (click)="closeCancelConfirm()"
           >
@@ -1348,7 +2011,7 @@
           <button
             type="button"
             data-testid="confirm-cancel-btn"
-            class="rounded-md bg-perigo px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:bg-desabilitado disabled:text-texto-suave"
+            class="rounded-xl bg-perigo px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-perigo/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
             [disabled]="cancelingSale()"
             (click)="confirmCancel()"
           >
@@ -1369,15 +2032,17 @@
       aria-modal="true"
       aria-labelledby="reopen-confirm-modal-title"
       data-testid="reopen-confirm-modal"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-texto/35 p-md backdrop-blur-md"
       (click)="onReopenModalBackdropClick($event)"
       (keydown.escape)="closeReopenConfirm()"
     >
-      <div
-        class="flex w-full max-w-md flex-col gap-md rounded-2xl border border-desabilitado bg-superficie p-lg shadow-xl"
-      >
-        <div class="flex items-start gap-sm border-b border-desabilitado pb-md">
-          <span class="material-symbols-outlined text-primaria" aria-hidden="true">swap_horiz</span>
+      <div class="glass-modal flex w-full max-w-md flex-col gap-md rounded-2xl p-lg">
+        <div class="flex items-start gap-sm border-b border-desabilitado/40 pb-md">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
+          >
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">swap_horiz</span>
+          </div>
           <div>
             <h2 id="reopen-confirm-modal-title" class="text-titulo-secao text-texto">
               Trocar forma de pagamento da venda #{{ sale()?.number }}?
@@ -1390,7 +2055,11 @@
         </div>
 
         @if (reopenError(); as message) {
-          <p role="alert" data-testid="reopen-sale-error" class="text-corpo text-perigo">
+          <p
+            role="alert"
+            data-testid="reopen-sale-error"
+            class="rounded-xl border border-perigo/30 bg-perigo/10 px-md py-sm text-corpo text-perigo"
+          >
             {{ message }}
           </p>
         }
@@ -1399,7 +2068,7 @@
           <button
             type="button"
             data-testid="dismiss-reopen-btn"
-            class="rounded-md border border-desabilitado px-md py-sm text-corpo-destaque text-texto hover:bg-fundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
+            class="rounded-xl border border-desabilitado/80 bg-superficie/80 px-md py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
             [disabled]="reopeningSale()"
             (click)="closeReopenConfirm()"
           >
@@ -1408,7 +2077,7 @@
           <button
             type="button"
             data-testid="confirm-reopen-btn"
-            class="rounded-md bg-primaria px-md py-sm text-corpo-destaque text-superficie hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave"
+            class="rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
             [disabled]="reopeningSale()"
             (click)="confirmReopen()"
           >

@@ -23,6 +23,37 @@ import {
   canTransitionSale,
 } from './payment-state-machine.js';
 
+const FALLBACK_GATEWAY_PAYER_EMAIL = 'comprador@bleepcheckout.com.br';
+
+export function resolveGatewayPayerEmail(email?: string | null): string {
+  const trimmed = email?.trim();
+  if (!trimmed) {
+    return FALLBACK_GATEWAY_PAYER_EMAIL;
+  }
+
+  const atIndex = trimmed.lastIndexOf('@');
+  if (atIndex <= 0 || atIndex === trimmed.length - 1) {
+    return FALLBACK_GATEWAY_PAYER_EMAIL;
+  }
+
+  const domain = trimmed.slice(atIndex + 1).toLowerCase();
+  if (
+    domain.endsWith('.local') ||
+    !domain.includes('.') ||
+    domain.startsWith('.') ||
+    domain.endsWith('.')
+  ) {
+    return FALLBACK_GATEWAY_PAYER_EMAIL;
+  }
+
+  const tld = domain.slice(domain.lastIndexOf('.') + 1);
+  if (tld.length < 2) {
+    return FALLBACK_GATEWAY_PAYER_EMAIL;
+  }
+
+  return trimmed;
+}
+
 @Injectable()
 export class PaymentsService {
   constructor(
@@ -42,13 +73,16 @@ export class PaymentsService {
       },
     });
 
-    const payerEmail = dto.payerEmail ?? sale.operator.email;
+    const payerEmail = resolveGatewayPayerEmail(
+      dto.payerEmail?.trim() ? dto.payerEmail : sale.operator.email,
+    );
 
     const gatewayResult = await this.gateway.createCardPayment({
       transactionAmount: sale.totalCents / 100,
       token: dto.token,
       paymentMethodId: dto.paymentMethodId,
       installments: dto.installments,
+      ...(dto.issuerId ? { issuerId: dto.issuerId } : {}),
       payerEmail,
       identification: {
         type: dto.identification.type,
@@ -147,7 +181,7 @@ export class PaymentsService {
 
     const gatewayResult = await this.gateway.createPixPayment({
       transactionAmount: sale.totalCents / 100,
-      payerEmail: sale.operator.email,
+      payerEmail: resolveGatewayPayerEmail(sale.operator.email),
       externalReference: sale.id,
       idempotencyKey: payment.id,
       description: `Venda #${sale.number}`,

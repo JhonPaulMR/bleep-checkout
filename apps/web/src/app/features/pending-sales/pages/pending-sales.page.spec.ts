@@ -148,6 +148,27 @@ describe('PendingSalesPage', () => {
     expect(secondCard.querySelector('[data-testid="pending-sale-customer"]')).toBeNull();
   });
 
+  it('renderiza venda OPEN com selo Venda aberta, Retomar e Cancelar, ocultando Trocar forma', async () => {
+    const openSale: PendingSale = {
+      ...saleWithoutCustomer,
+      id: 'sale-open-1',
+      number: 12,
+      status: 'OPEN',
+    };
+    serviceStub.listPendingSales.mockReturnValue(of([openSale]));
+
+    const fixture = await render();
+    const el = fixture.nativeElement as HTMLElement;
+
+    const card = el.querySelector('[data-testid="pending-sale-card"]') as HTMLElement;
+    expect(card).not.toBeNull();
+    expect(card.textContent).toContain('#12');
+    expect(card.textContent).toContain('Venda aberta');
+    expect(card.querySelector('[data-testid="resume-sale-btn"]')).not.toBeNull();
+    expect(card.querySelector('[data-testid="cancel-sale-btn"]')).not.toBeNull();
+    expect(card.querySelector('[data-testid="reopen-sale-btn"]')).toBeNull();
+  });
+
   it('exibe estado vazio com atalho para /caixa quando não há vendas pendentes (CA2)', async () => {
     serviceStub.listPendingSales.mockReturnValue(of([]));
 

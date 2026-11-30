@@ -69,18 +69,36 @@ describe('PendingSalesService', () => {
     controller.verify();
   });
 
-  it('listPendingSales() faz GET /sales?status=PENDING e desembrulha { data }', () => {
+  it('listPendingSales() faz GET /sales, filtra vendas PENDING e OPEN e desembrulha { data }', () => {
     let result: PendingSale[] | undefined;
+    const openSale: PendingSale = {
+      ...samplePendingSale,
+      id: 'sale-open',
+      number: 11,
+      status: 'OPEN',
+    };
+    const completedSale: PendingSale = {
+      ...samplePendingSale,
+      id: 'sale-completed',
+      number: 12,
+      status: 'COMPLETED',
+    };
+    const canceledSale: PendingSale = {
+      ...samplePendingSale,
+      id: 'sale-canceled',
+      number: 13,
+      status: 'CANCELED',
+    };
 
     service.listPendingSales().subscribe((sales) => {
       result = sales;
     });
 
-    const req = controller.expectOne(`${apiUrl}/sales?status=PENDING`);
+    const req = controller.expectOne(`${apiUrl}/sales`);
     expect(req.request.method).toBe('GET');
-    req.flush({ data: [samplePendingSale] });
+    req.flush({ data: [samplePendingSale, openSale, completedSale, canceledSale] });
 
-    expect(result).toEqual([samplePendingSale]);
+    expect(result).toEqual([samplePendingSale, openSale]);
   });
 
   it('cancelSale() faz POST /sales/:id/cancel com saleId codificado e corpo vazio, desembrulhando { data }', () => {

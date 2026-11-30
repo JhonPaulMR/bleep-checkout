@@ -270,6 +270,55 @@ describe('CheckoutService', () => {
     expect(result).toEqual(response);
   });
 
+  it('payWithCard() repassa issuerId quando informado no payload', () => {
+    let result: PaymentResponse | undefined;
+    const response: PaymentResponse = {
+      payment: {
+        id: 'pay-2',
+        saleId: 'sale-1',
+        method: 'CARD',
+        status: 'APPROVED',
+        amountCents: 2500,
+        gatewayPaymentId: 'mp-456',
+        qrCode: null,
+        qrCodeBase64: null,
+        createdAt: '2026-11-24T10:06:00.000Z',
+      },
+      sale: {
+        ...sampleSale,
+        status: 'COMPLETED',
+        completedAt: '2026-11-24T10:06:01.000Z',
+      },
+    };
+
+    service
+      .payWithCard('sale-1', {
+        token: 'tok_card_456',
+        paymentMethodId: 'visa',
+        issuerId: '24',
+        installments: 1,
+        identification: { type: 'CPF', number: '19119119100' },
+        payerEmail: 'comprador@bleepcheckout.com.br',
+      })
+      .subscribe((res) => {
+        result = res;
+      });
+
+    const req = controller.expectOne(`${apiUrl}/sales/sale-1/payments/card`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({
+      token: 'tok_card_456',
+      paymentMethodId: 'visa',
+      issuerId: '24',
+      installments: 1,
+      identification: { type: 'CPF', number: '19119119100' },
+      payerEmail: 'comprador@bleepcheckout.com.br',
+    });
+    req.flush({ data: response });
+
+    expect(result).toEqual(response);
+  });
+
   it('payWithPix() faz POST /sales/:id/payments/pix sem enviar valor e desembrulha { data }', () => {
     let result: PaymentResponse | undefined;
     const response: PaymentResponse = {

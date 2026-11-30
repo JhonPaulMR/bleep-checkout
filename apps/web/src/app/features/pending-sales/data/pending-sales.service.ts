@@ -73,8 +73,12 @@ export class PendingSalesService {
 
   listPendingSales(): Observable<PendingSale[]> {
     return this.http
-      .get<{ data: PendingSale[] }>(`${this.apiUrl}/sales?status=PENDING`)
-      .pipe(map((response) => response.data));
+      .get<{ data: PendingSale[] }>(`${this.apiUrl}/sales`)
+      .pipe(
+        map((response) =>
+          response.data.filter((sale) => sale.status === 'PENDING' || sale.status === 'OPEN'),
+        ),
+      );
   }
 
   cancelSale(saleId: string): Observable<PendingSale> {
