@@ -128,4 +128,45 @@ describe('ProductsService', () => {
 
     expect(result).toEqual(deactivated);
   });
+
+  it('activate(id) faz PATCH /products/:id/activate com id codificado e desembrulha { data }', () => {
+    const productId = 'prod/1 2';
+    const activated: Product = {
+      id: productId,
+      name: 'Refrigerante Cola 350ml',
+      barcode: '7891234567890',
+      priceCents: 550,
+      active: true,
+      createdAt: '2026-11-25T10:00:00.000Z',
+    };
+    let result: Product | undefined;
+
+    service.activate(productId).subscribe((data) => {
+      result = data;
+    });
+
+    const req = controller.expectOne(
+      `${apiUrl}/products/${encodeURIComponent(productId)}/activate`,
+    );
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({});
+    req.flush({ data: activated });
+
+    expect(result).toEqual(activated);
+  });
+
+  it('remove(id) faz DELETE /products/:id com id codificado e desembrulha { data }', () => {
+    const productId = 'prod/1 2';
+    let result: { id: string } | undefined;
+
+    service.remove(productId).subscribe((data) => {
+      result = data;
+    });
+
+    const req = controller.expectOne(`${apiUrl}/products/${encodeURIComponent(productId)}`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush({ data: { id: productId } });
+
+    expect(result).toEqual({ id: productId });
+  });
 });

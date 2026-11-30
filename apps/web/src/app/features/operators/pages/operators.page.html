@@ -197,14 +197,40 @@
                   </div>
                 </div>
 
-                <span
-                  class="inline-flex w-fit items-center gap-1.5 rounded-full border border-primaria/20 bg-primaria/10 px-sm py-xs text-legenda font-medium text-primaria"
-                >
-                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
-                    badge
+                <div class="flex flex-wrap items-center gap-xs sm:justify-end">
+                  <span
+                    class="inline-flex w-fit items-center gap-1.5 rounded-full border border-primaria/20 bg-primaria/10 px-sm py-xs text-legenda font-medium text-primaria"
+                  >
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
+                      badge
+                    </span>
+                    <span>Operador de caixa</span>
                   </span>
-                  <span>Operador de caixa</span>
-                </span>
+                  <button
+                    type="button"
+                    data-testid="edit-operator-btn"
+                    aria-label="Editar operador"
+                    (click)="openEditModal(operator)"
+                    class="inline-flex items-center gap-xs rounded-lg border border-primaria/30 bg-superficie/60 px-sm py-xs text-legenda font-semibold text-primaria transition-colors hover:bg-primaria/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+                  >
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                      edit
+                    </span>
+                    <span>Editar</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="delete-operator-btn"
+                    aria-label="Remover operador"
+                    (click)="openDeleteConfirm(operator)"
+                    class="inline-flex items-center gap-xs rounded-lg border border-perigo/30 bg-superficie/60 px-sm py-xs text-legenda font-semibold text-perigo transition-colors hover:bg-perigo/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo"
+                  >
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                      delete
+                    </span>
+                    <span>Remover</span>
+                  </button>
+                </div>
               </li>
             }
           </ul>
@@ -212,4 +238,213 @@
       </section>
     </div>
   </div>
+
+  @if (editingOperator(); as target) {
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-operator-modal-title"
+      data-testid="edit-operator-modal"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
+    >
+      <div class="glass-modal w-full max-w-lg overflow-hidden rounded-2xl">
+        <div
+          class="flex items-start justify-between gap-md border-b border-desabilitado/40 px-lg py-md"
+        >
+          <div>
+            <h2 id="edit-operator-modal-title" class="text-titulo-secao text-texto">
+              Editar Operador
+            </h2>
+            <p class="mt-xs text-legenda text-texto-suave">
+              Atualize os dados de acesso de <span class="font-semibold text-texto">{{ target.name }}</span>
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Fechar modal"
+            data-testid="close-edit-operator-modal"
+            [disabled]="savingEdit()"
+            (click)="closeEditModal()"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-texto-suave transition-colors hover:bg-superficie/80 hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <form
+          novalidate
+          data-testid="edit-operator-form"
+          class="flex flex-col gap-md p-lg"
+          (ngSubmit)="submitEdit()"
+        >
+          <div class="flex flex-col gap-xs">
+            <label for="edit-operator-name" class="text-corpo-destaque text-texto">
+              Nome <span class="text-perigo">*</span>
+            </label>
+            <input
+              id="edit-operator-name"
+              type="text"
+              name="editName"
+              data-testid="input-edit-operator-name"
+              placeholder="Ex.: Mariana Silva"
+              class="glass-input rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
+              [class.border-perigo]="editSubmitted() && editNameError()"
+              [class.border-2]="editSubmitted() && editNameError()"
+              [ngModel]="editName()"
+              (ngModelChange)="editName.set($event)"
+            />
+            @if (editSubmitted() && editNameError(); as message) {
+              <span class="inline-flex items-center gap-xs text-legenda text-perigo" role="alert">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+                <span>{{ message }}</span>
+              </span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="edit-operator-email" class="text-corpo-destaque text-texto">
+              E-mail <span class="text-perigo">*</span>
+            </label>
+            <input
+              id="edit-operator-email"
+              type="email"
+              name="editEmail"
+              data-testid="input-edit-operator-email"
+              placeholder="operador@bleep.dev"
+              class="glass-input rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
+              [class.border-perigo]="editSubmitted() && editEmailError()"
+              [class.border-2]="editSubmitted() && editEmailError()"
+              [ngModel]="editEmail()"
+              (ngModelChange)="editEmail.set($event)"
+            />
+            @if (editSubmitted() && editEmailError(); as message) {
+              <span class="inline-flex items-center gap-xs text-legenda text-perigo" role="alert">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+                <span>{{ message }}</span>
+              </span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="edit-operator-password" class="text-corpo-destaque text-texto">
+              Nova senha (opcional, mín. 8 caracteres)
+            </label>
+            <input
+              id="edit-operator-password"
+              type="password"
+              name="editPassword"
+              data-testid="input-edit-operator-password"
+              placeholder="Deixe em branco para manter a atual"
+              class="glass-input rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
+              [class.border-perigo]="editSubmitted() && editPasswordError()"
+              [class.border-2]="editSubmitted() && editPasswordError()"
+              [ngModel]="editPassword()"
+              (ngModelChange)="editPassword.set($event)"
+            />
+            @if (editSubmitted() && editPasswordError(); as message) {
+              <span class="inline-flex items-center gap-xs text-legenda text-perigo" role="alert">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+                <span>{{ message }}</span>
+              </span>
+            }
+          </div>
+
+          @if (editError(); as message) {
+            <p
+              data-testid="edit-operator-error"
+              class="inline-flex items-center gap-xs rounded-xl bg-perigo/10 px-md py-sm text-legenda font-medium text-perigo"
+              role="alert"
+            >
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+              <span>{{ message }}</span>
+            </p>
+          }
+
+          <div class="mt-sm flex items-center justify-end gap-sm">
+            <button
+              type="button"
+              data-testid="cancel-edit-operator-modal"
+              [disabled]="savingEdit()"
+              (click)="closeEditModal()"
+              class="rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              data-testid="submit-edit-operator"
+              [disabled]="savingEdit()"
+              class="rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave"
+            >
+              @if (savingEdit()) {
+                Salvando...
+              } @else {
+                Salvar alterações
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (deleteTarget(); as target) {
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-operator-modal-title"
+      data-testid="delete-operator-modal"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
+    >
+      <div class="glass-modal flex w-full max-w-md flex-col gap-md rounded-2xl p-lg">
+        <div class="flex items-start gap-sm border-b border-desabilitado/40 pb-md">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-perigo/10 text-perigo"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+          </div>
+          <div>
+            <h2 id="delete-operator-modal-title" class="text-titulo-secao text-texto">
+              Remover operador?
+            </h2>
+            <p class="mt-xs text-corpo text-texto-suave">
+              O operador <span class="font-semibold text-texto">{{ target.name }}</span> perderá o
+              acesso ao caixa permanentemente. Esta ação não pode ser desfeita.
+            </p>
+          </div>
+        </div>
+
+        @if (deleteError(); as message) {
+          <p role="alert" data-testid="delete-operator-error" class="text-legenda text-perigo">
+            {{ message }}
+          </p>
+        }
+
+        <div class="flex flex-wrap items-center justify-end gap-sm pt-xs">
+          <button
+            type="button"
+            data-testid="cancel-delete-operator-btn"
+            [disabled]="deleting()"
+            (click)="closeDeleteConfirm()"
+            class="rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Voltar
+          </button>
+          <button
+            type="button"
+            data-testid="confirm-delete-operator-btn"
+            [disabled]="deleting()"
+            (click)="confirmDelete()"
+            class="rounded-xl bg-perigo px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-perigo/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave"
+          >
+            @if (deleting()) {
+              Removendo...
+            } @else {
+              Confirmar remoção
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </main>

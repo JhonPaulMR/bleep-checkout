@@ -152,7 +152,7 @@
                   </kbd>
                 </div>
 
-                <div class="relative flex items-center">
+                <div class="relative flex min-w-0 items-center">
                   <span
                     class="pointer-events-none absolute left-3 inline-flex items-center gap-xs text-texto-suave"
                     aria-hidden="true"
@@ -171,7 +171,7 @@
                     type="text"
                     data-testid="barcode-input"
                     placeholder="Bipar ou digitar EAN-13..."
-                    class="glass-input tnum h-12 w-full rounded-xl pl-20 pr-md text-corpo text-texto placeholder:text-texto-suave"
+                    class="glass-input tnum h-12 min-w-0 w-full flex-1 rounded-xl pl-20 pr-md text-corpo text-texto placeholder:text-texto-suave"
                     [ngModel]="barcodeTerm()"
                     (ngModelChange)="barcodeTerm.set($event)"
                     (keydown.enter)="addByBarcode()"
@@ -1635,7 +1635,7 @@
       class="fixed inset-0 z-50 flex items-center justify-center bg-texto/35 p-md backdrop-blur-md"
     >
       <div
-        class="glass-modal flex max-h-[85vh] w-full max-w-xl flex-col gap-md rounded-2xl p-lg"
+        class="glass-modal flex max-h-[90vh] w-full max-w-xl flex-col gap-md overflow-y-auto rounded-2xl p-lg"
       >
         <div
           class="flex items-start justify-between gap-md border-b border-desabilitado/40 pb-md"
@@ -1656,9 +1656,9 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-sm">
+          <div class="flex shrink-0 items-center gap-sm">
             <span
-              class="rounded-lg border border-desabilitado/60 bg-superficie/70 px-sm py-xs text-legenda text-texto-suave"
+              class="whitespace-nowrap shrink-0 rounded-lg border border-desabilitado/60 bg-superficie/70 px-sm py-xs text-legenda text-texto-suave"
             >
               Esc para fechar
             </span>
@@ -1667,26 +1667,26 @@
               aria-label="Fechar modal"
               data-testid="close-search-modal"
               (click)="closeSearchModal()"
-              class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-texto-suave transition-colors hover:bg-fundo hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+              class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-texto-suave transition-colors hover:bg-fundo hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
             >
               <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
             </button>
           </div>
         </div>
 
-        <div class="flex flex-col gap-sm sm:flex-row sm:items-center">
+        <div class="flex flex-col flex-wrap gap-sm sm:flex-row sm:items-center">
           <input
             type="text"
             name="searchTerm"
             data-testid="search-product-input"
             placeholder="Digite o nome do produto..."
             aria-label="Nome do produto"
-            class="glass-input flex-1 rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
+            class="glass-input min-w-0 flex-1 rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
             [ngModel]="searchTerm()"
             (ngModelChange)="searchTerm.set($event)"
             (keydown.enter)="runProductSearch()"
           />
-          <div class="flex items-center gap-xs">
+          <div class="flex shrink-0 items-center gap-xs">
             <span class="text-legenda font-medium text-texto-suave">Unidades</span>
             <div
               class="glass-input inline-flex w-fit items-center rounded-xl p-0.5"
@@ -1726,26 +1726,29 @@
           <button
             type="button"
             data-testid="run-product-search"
-            class="rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
+            class="shrink-0 rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
             [disabled]="searchingProducts()"
             (click)="runProductSearch()"
           >
             Buscar
           </button>
-          @if (!searchingProducts() && !searchError() && searchResults().length > 0) {
+        </div>
+
+        @if (!searchingProducts() && !searchError() && searchResults().length > 0) {
+          <div class="flex items-center justify-between gap-sm">
             <span
               class="tnum rounded-full border border-primaria/20 bg-primaria/10 px-sm py-xs text-legenda font-semibold text-primaria"
             >
               {{ searchResults().length }} encontrados
             </span>
-          }
-        </div>
+          </div>
+        }
 
         @if (quantityError(); as message) {
           <p
             role="alert"
             data-testid="modal-quantity-error"
-            class="rounded-xl border border-perigo/30 bg-perigo/10 px-md py-xs text-legenda font-semibold text-perigo"
+            class="overflow-hidden break-words rounded-xl border border-perigo/30 bg-perigo/10 px-md py-xs text-legenda font-semibold text-perigo"
           >
             {{ message }}
           </p>
@@ -1758,7 +1761,7 @@
             <p
               role="alert"
               data-testid="search-error"
-              class="rounded-xl border border-perigo/30 bg-perigo/10 p-md text-corpo text-perigo"
+              class="overflow-hidden break-words rounded-xl border border-perigo/30 bg-perigo/10 p-md text-corpo text-perigo"
             >
               {{ message }}
             </p>
@@ -1827,7 +1830,7 @@
       (keydown.escape)="closeCustomerModal()"
     >
       <div
-        class="glass-modal flex max-h-[85vh] w-full max-w-xl flex-col gap-md rounded-2xl p-lg"
+        class="glass-modal flex max-h-[90vh] w-full max-w-xl flex-col gap-md overflow-y-auto rounded-2xl p-lg"
       >
         <div
           class="flex items-start justify-between gap-md border-b border-desabilitado/40 pb-md"
@@ -1850,9 +1853,9 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-sm">
+          <div class="flex shrink-0 items-center gap-sm">
             <span
-              class="rounded-lg border border-desabilitado/60 bg-superficie/70 px-sm py-xs text-legenda text-texto-suave"
+              class="whitespace-nowrap shrink-0 rounded-lg border border-desabilitado/60 bg-superficie/70 px-sm py-xs text-legenda text-texto-suave"
             >
               Esc para fechar
             </span>
@@ -1861,7 +1864,7 @@
               aria-label="Fechar modal de cliente"
               data-testid="close-customer-modal"
               (click)="closeCustomerModal()"
-              class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-texto-suave transition-colors hover:bg-fundo hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+              class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-texto-suave transition-colors hover:bg-fundo hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
             >
               <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
             </button>
@@ -1874,7 +1877,7 @@
           data-testid="customer-search-input"
           placeholder="Buscar por nome ou CPF..."
           aria-label="Buscar cliente por nome ou CPF"
-          class="glass-input w-full rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
+          class="glass-input min-w-0 w-full rounded-xl px-md py-sm text-corpo text-texto placeholder:text-texto-suave"
           [ngModel]="customerSearchTerm()"
           (ngModelChange)="customerSearchTerm.set($event)"
         />
@@ -1887,7 +1890,7 @@
               <p
                 role="alert"
                 data-testid="customer-modal-error"
-                class="rounded-xl border border-perigo/30 bg-perigo/10 px-md py-sm text-corpo text-perigo"
+                class="max-w-full overflow-hidden break-words rounded-xl border border-perigo/30 bg-perigo/10 px-md py-sm text-corpo text-perigo"
               >
                 {{ message }}
               </p>

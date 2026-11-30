@@ -14,6 +14,9 @@ const DUPLICATE_BARCODE_MESSAGE =
   'Já existe um produto com este código de barras.';
 const PRODUCT_NOT_FOUND_MESSAGE = 'Produto não encontrado.';
 const PRODUCT_ALREADY_DEACTIVATED_MESSAGE = 'O produto já está desativado.';
+const PRODUCT_ALREADY_ACTIVE_MESSAGE = 'O produto já está ativo.';
+const PRODUCT_HAS_SALES_MESSAGE =
+  'Não é possível remover um produto que já possui vendas registradas. Desative-o para preservá-lo no histórico.';
 
 @Injectable()
 export class ProductsService {
@@ -81,26 +84,56 @@ export class ProductsService {
   }
 
   async deactivate(id: string) {
+    return this.setActiveStatus(id, false, PRODUCT_ALREADY_DEACTIVATED_MESSAGE);
+  }
+
+  async activate(id: string) {
+    return this.setActiveStatus(id, true, PRODUCT_ALREADY_ACTIVE_MESSAGE);
+  }
+
+  async remove(id: string) {
     const existing = await this.prisma.product.findUnique({
       where: { id },
     });
     if (!existing) {
       throw new NotFoundException(PRODUCT_NOT_FOUND_MESSAGE);
     }
-    if (!existing.active) {
-      throw new UnprocessableEntityException(
-        PRODUCT_ALREADY_DEACTIVATED_MESSAGE,
-      );
+
+    const salesCount = await this.prisma.saleItem.count({
+      where: { productId: id },
+    });
+    if (salesCount > 0) {
+      throw new UnprocessableEntityException(PRODUCT_HAS_SALES_MESSAGE);
+    }
+
+    await this.prisma.product.delete({
+      where: { id },
+    });
+
+    return { id };
+  }
+
+  private async setActiveStatus(
+    id: string,
+    targetActive: boolean,
+    alreadyInStateMessage: string,
+  ) {
+    const existing = await this.prisma.product.findUnique({
+      where: { id },
+    });
+    if (!existing) {
+      throw new NotFoundException(PRODUCT_NOT_FOUND_MESSAGE);
+    }
+    if (existing.active === targetActive) {
+      throw new UnprocessableEntityException(alreadyInStateMessage);
     }
 
     const { count } = await this.prisma.product.updateMany({
-      where: { id, active: true },
-      data: { active: false },
+      where: { id, active: !targetActive },
+      data: { active: targetActive },
     });
     if (count === 0) {
-      throw new UnprocessableEntityException(
-        PRODUCT_ALREADY_DEACTIVATED_MESSAGE,
-      );
+      throw new UnprocessableEntityException(alreadyInStateMessage);
     }
 
     return this.prisma.product.findUniqueOrThrow({

@@ -57,7 +57,7 @@
     </section>
 
     <section aria-label="Busca de produtos" class="glass-panel mb-lg rounded-2xl p-sm">
-      <div class="relative flex w-full items-center">
+      <div class="relative flex min-w-0 w-full items-center">
         <span
           class="material-symbols-outlined pointer-events-none absolute left-3 text-[20px] text-texto-suave"
           aria-hidden="true"
@@ -69,7 +69,7 @@
           name="searchTerm"
           placeholder="Buscar por código ou nome..."
           aria-label="Buscar por código ou nome"
-          class="glass-input w-full rounded-xl py-sm pl-10 pr-md text-corpo text-texto placeholder:text-texto-suave"
+          class="glass-input min-w-0 flex-1 rounded-xl py-sm pl-10 pr-md text-corpo text-texto placeholder:text-texto-suave"
           [ngModel]="searchTerm()"
           (ngModelChange)="searchTerm.set($event)"
         />
@@ -80,6 +80,15 @@
       aria-label="Catálogo de produtos"
       class="glass-panel mb-xl overflow-hidden rounded-2xl"
     >
+      @if (activateError(); as message) {
+        <p
+          role="alert"
+          data-testid="activate-product-error"
+          class="border-b border-perigo/20 bg-perigo/10 px-lg py-sm text-legenda text-perigo"
+        >
+          {{ message }}
+        </p>
+      }
       @if (loading()) {
         <p class="p-xl text-center text-corpo text-texto-suave">Carregando produtos...</p>
       } @else if (listError(); as message) {
@@ -179,6 +188,33 @@
                           block
                         </span>
                         <span>Desativar</span>
+                      </button>
+                      @if (!product.active) {
+                        <button
+                          type="button"
+                          data-testid="activate-product-btn"
+                          [disabled]="isActivating(product.id)"
+                          aria-label="Reativar produto"
+                          (click)="activateProduct(product)"
+                          class="inline-flex items-center gap-xs rounded-lg border border-sucesso/30 bg-superficie/60 px-sm py-xs text-legenda font-semibold text-sucesso transition-colors hover:bg-sucesso/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sucesso disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                            check_circle
+                          </span>
+                          <span>{{ isActivating(product.id) ? 'Reativando...' : 'Reativar' }}</span>
+                        </button>
+                      }
+                      <button
+                        type="button"
+                        data-testid="delete-product-btn"
+                        aria-label="Remover produto"
+                        (click)="openDeleteConfirm(product)"
+                        class="inline-flex items-center gap-xs rounded-lg border border-perigo/30 bg-superficie/60 px-sm py-xs text-legenda font-semibold text-perigo transition-colors hover:bg-perigo/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo"
+                      >
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                          delete
+                        </span>
+                        <span>Remover</span>
                       </button>
                     </div>
                   </td>
@@ -428,6 +464,66 @@
               Desativando...
             } @else {
               Confirmar desativação
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (deleteTarget(); as target) {
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-product-modal-title"
+      data-testid="delete-product-modal"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
+    >
+      <div class="glass-modal flex w-full max-w-md flex-col gap-md rounded-2xl p-lg">
+        <div class="flex items-start gap-sm border-b border-desabilitado/40 pb-md">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-perigo/10 text-perigo"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+          </div>
+          <div>
+            <h2 id="delete-product-modal-title" class="text-titulo-secao text-texto">
+              Remover produto?
+            </h2>
+            <p class="mt-xs text-corpo text-texto-suave">
+              O produto <span class="font-semibold text-texto">{{ target.name }}</span> será
+              removido permanentemente do catálogo. Esta ação não pode ser desfeita.
+            </p>
+          </div>
+        </div>
+
+        @if (deleteError(); as message) {
+          <p role="alert" data-testid="delete-product-error" class="text-legenda text-perigo">
+            {{ message }}
+          </p>
+        }
+
+        <div class="flex flex-wrap items-center justify-end gap-sm pt-xs">
+          <button
+            type="button"
+            data-testid="cancel-delete-product-btn"
+            [disabled]="deleting()"
+            (click)="closeDeleteConfirm()"
+            class="rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Voltar
+          </button>
+          <button
+            type="button"
+            data-testid="confirm-delete-product-btn"
+            [disabled]="deleting()"
+            (click)="confirmDelete()"
+            class="rounded-xl bg-perigo px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-perigo/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave"
+          >
+            @if (deleting()) {
+              Removendo...
+            } @else {
+              Confirmar remoção
             }
           </button>
         </div>

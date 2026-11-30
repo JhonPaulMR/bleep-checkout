@@ -52,4 +52,16 @@ export class ProductsService {
       .patch<{ data: Product }>(`${this.apiUrl}/products/${encodeURIComponent(id)}/deactivate`, {})
       .pipe(map((response) => response.data));
   }
+
+  activate(id: string): Observable<Product> {
+    return this.http
+      .patch<{ data: Product }>(`${this.apiUrl}/products/${encodeURIComponent(id)}/activate`, {})
+      .pipe(map((response) => response.data));
+  }
+
+  remove(id: string): Observable<{ id: string }> {
+    return this.http
+      .delete<{ data: { id: string } }>(`${this.apiUrl}/products/${encodeURIComponent(id)}`)
+      .pipe(map((response) => response.data));
+  }
 }

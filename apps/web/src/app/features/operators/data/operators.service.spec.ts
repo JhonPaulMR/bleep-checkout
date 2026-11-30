@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { API_URL } from '../../../core/config/api-url';
-import { Operator, OperatorsService } from './operators.service';
+import { Operator, OperatorsService, UpdateOperatorPayload } from './operators.service';
 
 describe('OperatorsService', () => {
   let service: OperatorsService;
@@ -72,5 +72,49 @@ describe('OperatorsService', () => {
     req.flush({ data: created });
 
     expect(result).toEqual(created);
+  });
+
+  it('update(id, payload) faz PATCH /users/:id com id codificado e desembrulha { data }', () => {
+    const operatorId = 'op/1 2';
+    const payload: UpdateOperatorPayload = {
+      name: 'Maria Atualizada',
+      email: 'maria.nova@bleep.local',
+      password: 'NewPassword123',
+    };
+    const updated: Operator = {
+      id: operatorId,
+      name: payload.name,
+      email: payload.email,
+      role: 'OPERATOR',
+      createdById: 'mgr-1',
+      createdAt: '2026-11-21T10:05:00.000Z',
+    };
+    let result: Operator | undefined;
+
+    service.update(operatorId, payload).subscribe((data) => {
+      result = data;
+    });
+
+    const req = controller.expectOne(`${apiUrl}/users/${encodeURIComponent(operatorId)}`);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual(payload);
+    req.flush({ data: updated });
+
+    expect(result).toEqual(updated);
+  });
+
+  it('remove(id) faz DELETE /users/:id com id codificado e desembrulha { data }', () => {
+    const operatorId = 'op/1 2';
+    let result: { id: string } | undefined;
+
+    service.remove(operatorId).subscribe((data) => {
+      result = data;
+    });
+
+    const req = controller.expectOne(`${apiUrl}/users/${encodeURIComponent(operatorId)}`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush({ data: { id: operatorId } });
+
+    expect(result).toEqual({ id: operatorId });
   });
 });

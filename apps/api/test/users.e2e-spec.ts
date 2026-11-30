@@ -12,6 +12,8 @@ describe('Cadastro de operador — POST /users (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   const createdEmails: string[] = [];
+  const createdSaleIds: string[] = [];
+  const createdBarcodes: string[] = [];
 
   const login = async (email: string, password: string) => {
     const response = await request(app.getHttpServer())
@@ -32,6 +34,23 @@ describe('Cadastro de operador — POST /users (e2e)', () => {
   }, 60_000);
 
   afterEach(async () => {
+    if (createdSaleIds.length > 0) {
+      await prisma.saleItem.deleteMany({
+        where: { saleId: { in: createdSaleIds } },
+      });
+      await prisma.sale.deleteMany({
+        where: { id: { in: createdSaleIds } },
+      });
+      createdSaleIds.length = 0;
+    }
+
+    if (createdBarcodes.length > 0) {
+      await prisma.product.deleteMany({
+        where: { barcode: { in: createdBarcodes } },
+      });
+      createdBarcodes.length = 0;
+    }
+
     if (createdEmails.length > 0) {
       await prisma.user.deleteMany({
         where: { email: { in: createdEmails } },
@@ -539,6 +558,335 @@ describe('Cadastro de operador — POST /users (e2e)', () => {
 
       expect(response.body.statusCode).toBe(401);
       expect(response.body.path).toBe('/users/qualquer-id');
+    });
+  });
+
+  describe('PATCH /users/:id', () => {
+    it('edita nome e e-mail do operador sem alterar senha e preserva login com senha antiga', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const originalEmail = `operador.edit.${Date.now()}@teste.local`;
+      const updatedEmail = `operador.editado.${Date.now()}@teste.local`;
+      createdEmails.push(originalEmail, updatedEmail);
+
+      const created = await request(app.getHttpServer())
+        .post('/users')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Operador Original',
+          email: originalEmail,
+          password: 'Senha@123',
+        })
+        .expect(201);
+
+      const res = await request(app.getHttpServer())
+        .patch(`/users/${created.body.data.id}`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: '  Operador Atualizado  ',
+          email: `  ${updatedEmail.toUpperCase()}  `,
+        })
+        .expect(200);
+
+      expect(res.body.data).toEqual({
+        id: created.body.data.id,
+        name: 'Operador Atualizado',
+        email: updatedEmail,
+        role: 'OPERATOR',
+        createdById: created.body.data.createdById,
+        createdAt: created.body.data.createdAt,
+      });
+      expect(JSON.stringify(res.body)).not.toContain('passwordHash');
+
+      await login(updatedEmail, 'Senha@123');
+    });
+
+    it('atualiza senha quando informada e permite login com a nova senha', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const email = `operador.senha.${Date.now()}@teste.local`;
+      createdEmails.push(email);
+
+      const created = await request(app.getHttpServer())
+        .post('/users')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Operador Senha',
+          email,
+          password: 'Senha@123',
+        })
+        .expect(201);
+
+      const res = await request(app.getHttpServer())
+        .patch(`/users/${created.body.data.id}`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Operador Senha',
+          email,
+          password: 'NovaSenha@456',
+        })
+        .expect(200);
+
+      expect(JSON.stringify(res.body)).not.toContain('passwordHash');
+      await login(email, 'NovaSenha@456');
+    });
+
+    it('recusa entrada inválida ou campo extra com 400', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+
+      await request(app.getHttpServer())
+        .patch('/users/qualquer-id')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({ name: '   ', email: 'valido@teste.local' })
+        .expect(400);
+
+      await request(app.getHttpServer())
+        .patch('/users/qualquer-id')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({ name: 'Nome', email: 'invalido' })
+        .expect(400);
+
+      await request(app.getHttpServer())
+        .patch('/users/qualquer-id')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({ name: 'Nome', email: 'valido@teste.local', password: '123' })
+        .expect(400);
+
+      await request(app.getHttpServer())
+        .patch('/users/qualquer-id')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({ name: 'Nome', email: 'valido@teste.local', role: 'MANAGER' })
+        .expect(400);
+    });
+
+    it('devolve 409 quando o novo e-mail já pertence a outro usuário', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const email = `operador.dup.${Date.now()}@teste.local`;
+      createdEmails.push(email);
+
+      const created = await request(app.getHttpServer())
+        .post('/users')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Operador Dup',
+          email,
+          password: 'Senha@123',
+        })
+        .expect(201);
+
+      const res = await request(app.getHttpServer())
+        .patch(`/users/${created.body.data.id}`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Operador Dup',
+          email: process.env.SEED_OPERATOR_EMAIL!,
+        })
+        .expect(409);
+
+      expect(res.body.statusCode).toBe(409);
+      expect(res.body.message).toBe('Já existe um acesso com este e-mail.');
+    });
+
+    it('devolve 422 ao tentar editar um gerente', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const manager = await prisma.user.findUniqueOrThrow({
+        where: { email: process.env.SEED_MANAGER_EMAIL! },
+      });
+
+      const res = await request(app.getHttpServer())
+        .patch(`/users/${manager.id}`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Gerente Editado',
+          email: manager.email,
+        })
+        .expect(422);
+
+      expect(res.body.statusCode).toBe(422);
+      expect(res.body.message).toBe(
+        'Apenas operadores de caixa podem ser editados por esta rota.',
+      );
+    });
+
+    it('devolve 404 para operador inexistente', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+
+      const res = await request(app.getHttpServer())
+        .patch('/users/id-inexistente-999')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Nome',
+          email: 'novo@teste.local',
+        })
+        .expect(404);
+
+      expect(res.body.statusCode).toBe(404);
+      expect(res.body.message).toBe('Operador não encontrado.');
+    });
+
+    it('devolve 403 para OPERATOR e 401 sem autenticação válida', async () => {
+      const operatorToken = await login(
+        process.env.SEED_OPERATOR_EMAIL!,
+        process.env.SEED_OPERATOR_PASSWORD!,
+      );
+
+      await request(app.getHttpServer())
+        .patch('/users/qualquer-id')
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .send({ name: 'Nome', email: 'novo@teste.local' })
+        .expect(403);
+
+      await request(app.getHttpServer())
+        .patch('/users/qualquer-id')
+        .send({ name: 'Nome', email: 'novo@teste.local' })
+        .expect(401);
+    });
+  });
+
+  describe('DELETE /users/:id', () => {
+    it('remove operador sem vendas registradas (200) e retorna { id }', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const email = `operador.del.${Date.now()}@teste.local`;
+      createdEmails.push(email);
+
+      const created = await request(app.getHttpServer())
+        .post('/users')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Operador Remover',
+          email,
+          password: 'Senha@123',
+        })
+        .expect(201);
+      const operatorId = created.body.data.id as string;
+
+      const res = await request(app.getHttpServer())
+        .delete(`/users/${operatorId}`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(200);
+
+      expect(res.body.data).toEqual({ id: operatorId });
+      const found = await prisma.user.findUnique({ where: { id: operatorId } });
+      expect(found).toBeNull();
+    });
+
+    it('devolve 422 quando operador possui vendas registradas', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const email = `operador.comvenda.${Date.now()}@teste.local`;
+      createdEmails.push(email);
+
+      const createdOp = await request(app.getHttpServer())
+        .post('/users')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Operador Com Venda',
+          email,
+          password: 'Senha@123',
+        })
+        .expect(201);
+      const operatorId = createdOp.body.data.id as string;
+
+      const barcode = `${Date.now().toString().slice(-9)}9999`;
+      createdBarcodes.push(barcode);
+      const product = await prisma.product.create({
+        data: {
+          name: 'Produto Venda Operador',
+          barcode,
+          priceCents: 500,
+          active: true,
+        },
+      });
+
+      const opToken = await login(email, 'Senha@123');
+      const saleRes = await request(app.getHttpServer())
+        .post('/sales')
+        .set('Authorization', `Bearer ${opToken}`)
+        .send({ items: [{ productId: product.id, quantity: 1 }] })
+        .expect(201);
+      createdSaleIds.push(saleRes.body.data.id as string);
+
+      const res = await request(app.getHttpServer())
+        .delete(`/users/${operatorId}`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(422);
+
+      expect(res.body.statusCode).toBe(422);
+      expect(res.body.message).toBe(
+        'Não é possível remover um operador que já possui vendas registradas.',
+      );
+    });
+
+    it('devolve 422 ao tentar remover um gerente', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const manager = await prisma.user.findUniqueOrThrow({
+        where: { email: process.env.SEED_MANAGER_EMAIL! },
+      });
+
+      const res = await request(app.getHttpServer())
+        .delete(`/users/${manager.id}`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(422);
+
+      expect(res.body.statusCode).toBe(422);
+      expect(res.body.message).toBe(
+        'Apenas operadores de caixa podem ser removidos.',
+      );
+    });
+
+    it('devolve 404 para operador inexistente', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+
+      const res = await request(app.getHttpServer())
+        .delete('/users/id-inexistente-999')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(404);
+
+      expect(res.body.statusCode).toBe(404);
+      expect(res.body.message).toBe('Operador não encontrado.');
+    });
+
+    it('devolve 403 para OPERATOR e 401 sem autenticação válida', async () => {
+      const operatorToken = await login(
+        process.env.SEED_OPERATOR_EMAIL!,
+        process.env.SEED_OPERATOR_PASSWORD!,
+      );
+
+      await request(app.getHttpServer())
+        .delete('/users/qualquer-id')
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .expect(403);
+
+      await request(app.getHttpServer())
+        .delete('/users/qualquer-id')
+        .expect(401);
     });
   });
 });
