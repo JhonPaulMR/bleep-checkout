@@ -7,12 +7,19 @@ import { authInterceptor } from '../../../core/auth/auth.interceptor';
 import { AuthService } from '../../../core/auth/auth.service';
 import { IdleSessionService } from '../../../core/auth/idle-session.service';
 import { API_URL } from '../../../core/config/api-url';
-import { CreateProductPayload, Product, ProductsService } from '../data/products.service';
+import {
+  CreateProductPayload,
+  Product,
+  ProductsService,
+  UpdateProductPayload,
+} from '../data/products.service';
 import { ProductsPage } from './products.page';
 
 describe('ProductsPage', () => {
   let listSpy: ReturnType<typeof vi.fn>;
   let createSpy: ReturnType<typeof vi.fn>;
+  let updateSpy: ReturnType<typeof vi.fn>;
+  let deactivateSpy: ReturnType<typeof vi.fn>;
 
   const cafeProduct: Product = {
     id: 'prod-1',
@@ -52,18 +59,43 @@ describe('ProductsPage', () => {
         active: true,
         createdAt: '2026-11-25T12:00:00.000Z',
       }),
+    updateImpl: (id: string, payload: UpdateProductPayload) => Observable<Product> = (
+      id,
+      payload,
+    ) =>
+      of({
+        id,
+        name: payload.name,
+        barcode: payload.barcode,
+        priceCents: payload.priceCents,
+        active: true,
+        createdAt: '2026-11-21T10:00:00.000Z',
+      }),
+    deactivateImpl: (id: string) => Observable<Product> = (id) =>
+      of({
+        ...cafeProduct,
+        id,
+        active: false,
+      }),
   ) {
     listSpy = vi.fn().mockReturnValue(
       Array.isArray(initialProducts) ? of(initialProducts) : initialProducts,
     );
     createSpy = vi.fn().mockImplementation(createImpl);
+    updateSpy = vi.fn().mockImplementation(updateImpl);
+    deactivateSpy = vi.fn().mockImplementation(deactivateImpl);
 
     TestBed.configureTestingModule({
       imports: [ProductsPage],
       providers: [
         {
           provide: ProductsService,
-          useValue: { list: listSpy, create: createSpy },
+          useValue: {
+            list: listSpy,
+            create: createSpy,
+            update: updateSpy,
+            deactivate: deactivateSpy,
+          },
         },
       ],
     });
@@ -168,19 +200,33 @@ describe('ProductsPage', () => {
     expect(newProductButton?.disabled).toBe(false);
   });
 
-  it('mantém botões Editar e Desativar desabilitados na tabela', async () => {
-    const fixture = setup([cafeProduct]);
+  it('habilita Editar para todos os produtos e habilita Desativar apenas para produtos ativos', async () => {
+    const fixture = setup([cafeProduct, inactiveProduct]);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
 
-    const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('tbody button'));
-    const editButton = buttons.find((btn) => btn.textContent?.includes('Editar'));
-    const deactivateButton = buttons.find((btn) => btn.textContent?.includes('Desativar'));
+    const rows = Array.from(el.querySelectorAll('tbody tr'));
+    expect(rows).toHaveLength(2);
 
-    expect(editButton).toBeDefined();
-    expect(editButton?.disabled).toBe(true);
-    expect(deactivateButton).toBeDefined();
-    expect(deactivateButton?.disabled).toBe(true);
+    const activeEditBtn = rows[0].querySelector<HTMLButtonElement>('[data-testid="edit-product-btn"]');
+    const activeDeactivateBtn = rows[0].querySelector<HTMLButtonElement>(
+      '[data-testid="deactivate-product-btn"]',
+    );
+    expect(activeEditBtn).not.toBeNull();
+    expect(activeEditBtn?.disabled).toBe(false);
+    expect(activeDeactivateBtn).not.toBeNull();
+    expect(activeDeactivateBtn?.disabled).toBe(false);
+
+    const inactiveEditBtn = rows[1].querySelector<HTMLButtonElement>(
+      '[data-testid="edit-product-btn"]',
+    );
+    const inactiveDeactivateBtn = rows[1].querySelector<HTMLButtonElement>(
+      '[data-testid="deactivate-product-btn"]',
+    );
+    expect(inactiveEditBtn).not.toBeNull();
+    expect(inactiveEditBtn?.disabled).toBe(false);
+    expect(inactiveDeactivateBtn).not.toBeNull();
+    expect(inactiveDeactivateBtn?.disabled).toBe(true);
   });
 
   it('exibe mensagem de erro e não exibe estado vazio quando a listagem falha', async () => {
@@ -535,5 +581,357 @@ describe('ProductsPage', () => {
 
     controller.verify();
     sessionStorage.clear();
+  });
+
+  it('abre modal de edição pré-preenchido, bloqueia duplo clique e Escape durante envio, salva e atualiza a tabela', async () => {
+    const update$ = new Subject<Product>();
+    const fixture = setup([cafeProduct, leiteProduct], undefined, () => update$);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    const editBtn = el.querySelectorAll<HTMLButtonElement>('[data-testid="edit-product-btn"]')[0];
+    editBtn.click();
+    await fixture.whenStable();
+
+    const modal = el.querySelector('[data-testid="product-modal"]');
+    expect(modal).not.toBeNull();
+    expect(modal?.textContent).toContain('Editar Produto');
+
+    const nameInput = el.querySelector<HTMLInputElement>('[data-testid="input-product-name"]')!;
+    const barcodeInput = el.querySelector<HTMLInputElement>(
+      '[data-testid="input-product-barcode"]',
+    )!;
+    const priceInput = el.querySelector<HTMLInputElement>('[data-testid="input-product-price"]')!;
+    const submitButton = el.querySelector<HTMLButtonElement>('[data-testid="submit-product"]')!;
+    const cancelButton = el.querySelector<HTMLButtonElement>(
+      '[data-testid="cancel-product-modal"]',
+    )!;
+    const closeButton = el.querySelector<HTMLButtonElement>('[data-testid="close-product-modal"]')!;
+    const form = el.querySelector<HTMLFormElement>('[data-testid="product-modal"] form')!;
+
+    expect(nameInput.value).toBe('Café Torrado 500g');
+    expect(barcodeInput.value).toBe('7891000100103');
+    expect(priceInput.value).toBe('24,90');
+    expect(submitButton.textContent).toContain('Salvar alterações');
+
+    nameInput.value = '  Zinco Café Especial 500g  ';
+    nameInput.dispatchEvent(new Event('input'));
+    priceInput.value = '29,90';
+    priceInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    form.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(updateSpy).toHaveBeenCalledTimes(1);
+    expect(updateSpy).toHaveBeenCalledWith('prod-1', {
+      name: 'Zinco Café Especial 500g',
+      barcode: '7891000100103',
+      priceCents: 2990,
+    });
+    expect(submitButton.disabled).toBe(true);
+    expect(cancelButton.disabled).toBe(true);
+    expect(closeButton.disabled).toBe(true);
+    expect(submitButton.textContent).toContain('Salvando...');
+
+    // Duplo clique e Escape durante envio são ignorados
+    form.dispatchEvent(new Event('submit'));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(updateSpy).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('[data-testid="product-modal"]')).not.toBeNull();
+
+    update$.next({
+      ...cafeProduct,
+      name: 'Zinco Café Especial 500g',
+      priceCents: 2990,
+    });
+    update$.complete();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="product-modal"]')).toBeNull();
+    const rows = Array.from(el.querySelectorAll('tbody tr'));
+    expect(rows).toHaveLength(2);
+    expect(rows[0].textContent).toContain('Leite Integral 1L');
+    expect(rows[1].textContent).toContain('Zinco Café Especial 500g');
+    expect(rows[1].textContent).toContain('R$\u00a029,90');
+  });
+
+  it('409 na edição exibe conflito no campo de código de barras e mantém modal aberto para correção', async () => {
+    const fixture = setup([cafeProduct, leiteProduct], undefined, () =>
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            statusText: 'Conflict',
+            error: { message: 'Já existe um produto com este código de barras.' },
+          }),
+      ),
+    );
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelectorAll<HTMLButtonElement>('[data-testid="edit-product-btn"]')[0].click();
+    await fixture.whenStable();
+
+    const barcodeInput = el.querySelector<HTMLInputElement>(
+      '[data-testid="input-product-barcode"]',
+    )!;
+    const submitButton = el.querySelector<HTMLButtonElement>('[data-testid="submit-product"]')!;
+    const form = el.querySelector<HTMLFormElement>('[data-testid="product-modal"] form')!;
+
+    barcodeInput.value = '7892000200206';
+    barcodeInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    form.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="product-modal"]')).not.toBeNull();
+    expect(submitButton.disabled).toBe(false);
+    expect(submitButton.textContent).toContain('Salvar alterações');
+    expect(el.textContent).toContain('Já existe um produto com este código de barras.');
+    expect(el.textContent).not.toContain('EAN válido');
+    expect(barcodeInput.classList.contains('border-perigo')).toBe(true);
+    expect(barcodeInput.classList.contains('border-2')).toBe(true);
+
+    barcodeInput.value = '7899999999999';
+    barcodeInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    expect(el.textContent).not.toContain('Já existe um produto com este código de barras.');
+    expect(el.textContent).toContain('EAN válido');
+    expect(barcodeInput.classList.contains('border-perigo')).toBe(false);
+  });
+
+  it('valida nome vazio, EAN-13 inválido e preço <= 0 na edição sem chamar ProductsService.update', async () => {
+    const fixture = setup([cafeProduct]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="edit-product-btn"]')!.click();
+    await fixture.whenStable();
+
+    const nameInput = el.querySelector<HTMLInputElement>('[data-testid="input-product-name"]')!;
+    const barcodeInput = el.querySelector<HTMLInputElement>(
+      '[data-testid="input-product-barcode"]',
+    )!;
+    const priceInput = el.querySelector<HTMLInputElement>('[data-testid="input-product-price"]')!;
+    const form = el.querySelector<HTMLFormElement>('[data-testid="product-modal"] form')!;
+
+    nameInput.value = '   ';
+    nameInput.dispatchEvent(new Event('input'));
+    barcodeInput.value = '12345';
+    barcodeInput.dispatchEvent(new Event('input'));
+    priceInput.value = '0,00';
+    priceInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    form.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(updateSpy).not.toHaveBeenCalled();
+    expect(el.querySelector('[data-testid="product-modal"]')).not.toBeNull();
+    expect(el.textContent).toContain('Informe o nome do produto.');
+    expect(el.textContent).toContain(
+      'O código de barras deve conter exatamente 13 dígitos numéricos.',
+    );
+    expect(el.textContent).toContain('Informe um preço unitário maior que zero.');
+  });
+
+  it('fecha modal de edição por Cancelar ou tecla Escape sem chamar ProductsService.update e sem alterar o catálogo', async () => {
+    const fixture = setup([cafeProduct]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="edit-product-btn"]')!.click();
+    await fixture.whenStable();
+
+    const nameInput = el.querySelector<HTMLInputElement>('[data-testid="input-product-name"]')!;
+    nameInput.value = 'Alteração Abandonada';
+    nameInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    el.querySelector<HTMLButtonElement>('[data-testid="cancel-product-modal"]')!.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="product-modal"]')).toBeNull();
+    expect(updateSpy).not.toHaveBeenCalled();
+    expect(el.textContent).toContain('Café Torrado 500g');
+    expect(el.textContent).not.toContain('Alteração Abandonada');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="edit-product-btn"]')!.click();
+    await fixture.whenStable();
+    expect(el.querySelector<HTMLInputElement>('[data-testid="input-product-name"]')!.value).toBe(
+      'Café Torrado 500g',
+    );
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="product-modal"]')).toBeNull();
+    expect(updateSpy).not.toHaveBeenCalled();
+  });
+
+  it('falha de rede na edição exibe erro claro e mantém modal aberto para nova tentativa', async () => {
+    let attempts = 0;
+    const fixture = setup([cafeProduct], undefined, (id, payload) => {
+      attempts += 1;
+      if (attempts === 1) {
+        return throwError(() => new HttpErrorResponse({ status: 0, statusText: 'Unknown Error' }));
+      }
+      return of({ ...cafeProduct, id, ...payload });
+    });
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="edit-product-btn"]')!.click();
+    await fixture.whenStable();
+
+    const nameInput = el.querySelector<HTMLInputElement>('[data-testid="input-product-name"]')!;
+    const form = el.querySelector<HTMLFormElement>('[data-testid="product-modal"] form')!;
+    const submitButton = el.querySelector<HTMLButtonElement>('[data-testid="submit-product"]')!;
+
+    nameInput.value = 'Café Premium 500g';
+    nameInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    form.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="product-modal"]')).not.toBeNull();
+    expect(submitButton.disabled).toBe(false);
+    expect(el.textContent).toContain('Não foi possível conectar. Tente novamente.');
+
+    // Nova tentativa conclui com sucesso
+    form.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="product-modal"]')).toBeNull();
+    expect(el.textContent).toContain('Café Premium 500g');
+  });
+
+  it('abre confirmação de desativação e fecha por Voltar ou Escape sem chamar ProductsService.deactivate', async () => {
+    const fixture = setup([cafeProduct]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="deactivate-product-btn"]')!.click();
+    await fixture.whenStable();
+
+    const modal = el.querySelector('[data-testid="deactivate-product-modal"]');
+    expect(modal).not.toBeNull();
+    expect(modal?.textContent).toContain('Café Torrado 500g');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="cancel-deactivate-btn"]')!.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="deactivate-product-modal"]')).toBeNull();
+    expect(deactivateSpy).not.toHaveBeenCalled();
+    expect(el.textContent).toContain('Disponível');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="deactivate-product-btn"]')!.click();
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="deactivate-product-modal"]')).not.toBeNull();
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="deactivate-product-modal"]')).toBeNull();
+    expect(deactivateSpy).not.toHaveBeenCalled();
+  });
+
+  it('confirma desativação, bloqueia duplo clique e Escape durante envio, atualiza selo para Desativado, contador de ativos e desabilita botão', async () => {
+    const deactivate$ = new Subject<Product>();
+    const fixture = setup([cafeProduct, leiteProduct], undefined, undefined, () => deactivate$);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('[data-testid="active-products-count"]')?.textContent?.trim()).toBe('2');
+
+    el.querySelectorAll<HTMLButtonElement>('[data-testid="deactivate-product-btn"]')[0].click();
+    await fixture.whenStable();
+
+    const confirmBtn = el.querySelector<HTMLButtonElement>(
+      '[data-testid="confirm-deactivate-btn"]',
+    )!;
+    const cancelBtn = el.querySelector<HTMLButtonElement>('[data-testid="cancel-deactivate-btn"]')!;
+
+    confirmBtn.click();
+    await fixture.whenStable();
+
+    expect(deactivateSpy).toHaveBeenCalledTimes(1);
+    expect(deactivateSpy).toHaveBeenCalledWith('prod-1');
+    expect(confirmBtn.disabled).toBe(true);
+    expect(cancelBtn.disabled).toBe(true);
+    expect(confirmBtn.textContent).toContain('Desativando...');
+
+    // Duplo clique e Escape durante desativação são ignorados
+    confirmBtn.click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(deactivateSpy).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('[data-testid="deactivate-product-modal"]')).not.toBeNull();
+
+    deactivate$.next({ ...cafeProduct, active: false });
+    deactivate$.complete();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="deactivate-product-modal"]')).toBeNull();
+    expect(el.querySelector('[data-testid="active-products-count"]')?.textContent?.trim()).toBe('1');
+
+    const rows = Array.from(el.querySelectorAll('tbody tr'));
+    expect(rows[0].textContent).toContain('Café Torrado 500g');
+    expect(rows[0].textContent).toContain('Desativado');
+    expect(
+      rows[0].querySelector<HTMLButtonElement>('[data-testid="deactivate-product-btn"]')?.disabled,
+    ).toBe(true);
+  });
+
+  it('falha de rede e 422 na desativação exibem erro claro e mantêm modal aberto para nova tentativa', async () => {
+    let attempts = 0;
+    const fixture = setup([cafeProduct], undefined, undefined, () => {
+      attempts += 1;
+      if (attempts === 1) {
+        return throwError(() => new HttpErrorResponse({ status: 0, statusText: 'Unknown Error' }));
+      }
+      return throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 422,
+            statusText: 'Unprocessable Entity',
+            error: { message: 'O produto já está desativado.' },
+          }),
+      );
+    });
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="deactivate-product-btn"]')!.click();
+    await fixture.whenStable();
+
+    const confirmBtn = el.querySelector<HTMLButtonElement>(
+      '[data-testid="confirm-deactivate-btn"]',
+    )!;
+    const cancelBtn = el.querySelector<HTMLButtonElement>('[data-testid="cancel-deactivate-btn"]')!;
+
+    confirmBtn.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="deactivate-product-modal"]')).not.toBeNull();
+    expect(confirmBtn.disabled).toBe(false);
+    expect(cancelBtn.disabled).toBe(false);
+    expect(el.querySelector('[data-testid="deactivate-product-error"]')?.textContent).toContain(
+      'Não foi possível conectar. Tente novamente.',
+    );
+
+    // Nova tentativa retorna 422
+    confirmBtn.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="deactivate-product-modal"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="deactivate-product-error"]')?.textContent).toContain(
+      'O produto já está desativado.',
+    );
   });
 });

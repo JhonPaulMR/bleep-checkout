@@ -11,6 +11,7 @@ describe('Produtos — POST /products e GET /products (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   const createdBarcodes: string[] = [];
+  const createdSaleIds: string[] = [];
 
   const uniqueBarcode = (suffix: number) =>
     `${Date.now().toString().slice(-9)}${String(suffix).padStart(4, '0')}`;
@@ -34,6 +35,16 @@ describe('Produtos — POST /products e GET /products (e2e)', () => {
   }, 60_000);
 
   afterEach(async () => {
+    if (createdSaleIds.length > 0) {
+      await prisma.saleItem.deleteMany({
+        where: { saleId: { in: createdSaleIds } },
+      });
+      await prisma.sale.deleteMany({
+        where: { id: { in: createdSaleIds } },
+      });
+      createdSaleIds.length = 0;
+    }
+
     if (createdBarcodes.length > 0) {
       await prisma.product.deleteMany({
         where: { barcode: { in: createdBarcodes } },
@@ -487,6 +498,451 @@ describe('Produtos — POST /products e GET /products (e2e)', () => {
         .expect(200);
 
       expect(res.body.data).toHaveLength(2);
+    });
+  });
+
+  describe('PATCH /products/:id', () => {
+    it('edita produto mantendo próprio código de barras, preserva unitPriceCents em venda antiga e aplica novo preço em nova venda (CA1)', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const operatorToken = await login(
+        process.env.SEED_OPERATOR_EMAIL!,
+        process.env.SEED_OPERATOR_PASSWORD!,
+      );
+      const barcode = uniqueBarcode(30);
+      createdBarcodes.push(barcode);
+
+      const createRes = await request(app.getHttpServer())
+        .post('/products')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Café Tradicional 500g',
+          barcode,
+          priceCents: 1500,
+        })
+        .expect(201);
+      const productId = createRes.body.data.id as string;
+
+      const oldSaleRes = await request(app.getHttpServer())
+        .post('/sales')
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .send({ items: [{ productId, quantity: 2 }] })
+        .expect(201);
+      const oldSaleId = oldSaleRes.body.data.id as string;
+      createdSaleIds.push(oldSaleId);
+
+      expect(oldSaleRes.body.data.totalCents).toBe(3000);
+      expect(oldSaleRes.body.data.items[0].unitPriceCents).toBe(1500);
+
+      const patchRes = await request(app.getHttpServer())
+        .patch(`/products/${productId}`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: '  Café Extra Forte 500g  ',
+          barcode,
+          priceCents: 1850,
+        })
+        .expect(200);
+
+      expect(patchRes.body.data).toEqual({
+        id: productId,
+        name: 'Café Extra Forte 500g',
+        barcode,
+        priceCents: 1850,
+        active: true,
+        createdAt: expect.any(String),
+      });
+
+      const oldSaleAfterPatch = await request(app.getHttpServer())
+        .get(`/sales/${oldSaleId}`)
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .expect(200);
+
+      expect(oldSaleAfterPatch.body.data.totalCents).toBe(3000);
+      expect(oldSaleAfterPatch.body.data.items[0].unitPriceCents).toBe(1500);
+
+      const newSaleRes = await request(app.getHttpServer())
+        .post('/sales')
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .send({ items: [{ productId, quantity: 2 }] })
+        .expect(201);
+      createdSaleIds.push(newSaleRes.body.data.id as string);
+
+      expect(newSaleRes.body.data.totalCents).toBe(3700);
+      expect(newSaleRes.body.data.items[0].unitPriceCents).toBe(1850);
+    });
+
+    it('permite alterar código de barras para um novo EAN-13 livre (CA1)', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const oldBarcode = uniqueBarcode(31);
+      const newBarcode = uniqueBarcode(32);
+      createdBarcodes.push(oldBarcode, newBarcode);
+
+      const createRes = await request(app.getHttpServer())
+        .post('/products')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Chá Mate 250g',
+          barcode: oldBarcode,
+          priceCents: 990,
+        })
+        .expect(201);
+      const productId = createRes.body.data.id as string;
+
+      const patchRes = await request(app.getHttpServer())
+        .patch(`/products/${productId}`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Chá Mate Premium 250g',
+          barcode: newBarcode,
+          priceCents: 1190,
+        })
+        .expect(200);
+
+      expect(patchRes.body.data.barcode).toBe(newBarcode);
+      expect(patchRes.body.data.name).toBe('Chá Mate Premium 250g');
+      expect(patchRes.body.data.priceCents).toBe(1190);
+    });
+
+    it('recusa com 409 quando código de barras pertence a outro produto sem alterar o registro (CA2)', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const barcodeA = uniqueBarcode(33);
+      const barcodeB = uniqueBarcode(34);
+      createdBarcodes.push(barcodeA, barcodeB);
+
+      const prodA = await request(app.getHttpServer())
+        .post('/products')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({ name: 'Produto A', barcode: barcodeA, priceCents: 1000 })
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post('/products')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({ name: 'Produto B', barcode: barcodeB, priceCents: 2000 })
+        .expect(201);
+
+      const conflictRes = await request(app.getHttpServer())
+        .patch(`/products/${prodA.body.data.id}`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Produto A Editado',
+          barcode: barcodeB,
+          priceCents: 1200,
+        })
+        .expect(409);
+
+      expect(conflictRes.body.statusCode).toBe(409);
+      expect(conflictRes.body.error).toBe('Conflict');
+      expect(conflictRes.body.message).toBe(
+        'Já existe um produto com este código de barras.',
+      );
+
+      const unchanged = await prisma.product.findUnique({
+        where: { id: prodA.body.data.id },
+      });
+      expect(unchanged?.name).toBe('Produto A');
+      expect(unchanged?.barcode).toBe(barcodeA);
+      expect(unchanged?.priceCents).toBe(1000);
+    });
+
+    it.each([
+      ['nome vazio', { name: '', barcode: '7891000100103', priceCents: 500 }],
+      [
+        'nome apenas espaços',
+        { name: '   ', barcode: '7891000100103', priceCents: 500 },
+      ],
+      [
+        'barcode com menos de 13 dígitos',
+        { name: 'Produto Teste', barcode: '789100010010', priceCents: 500 },
+      ],
+      [
+        'barcode com letras',
+        { name: 'Produto Teste', barcode: '789100010010a', priceCents: 500 },
+      ],
+      ['barcode ausente', { name: 'Produto Teste', priceCents: 500 }],
+      [
+        'priceCents zero',
+        { name: 'Produto Teste', barcode: '7891000100103', priceCents: 0 },
+      ],
+      [
+        'priceCents negativo',
+        { name: 'Produto Teste', barcode: '7891000100103', priceCents: -100 },
+      ],
+      [
+        'priceCents ausente',
+        { name: 'Produto Teste', barcode: '7891000100103' },
+      ],
+      [
+        'campo extra active',
+        {
+          name: 'Produto Teste',
+          barcode: '7891000100103',
+          priceCents: 500,
+          active: false,
+        },
+      ],
+    ])('recusa %s com 400 (CA2)', async (_caso, body) => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const barcode = uniqueBarcode(35);
+      createdBarcodes.push(barcode);
+
+      const created = await request(app.getHttpServer())
+        .post('/products')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({ name: 'Produto Base', barcode, priceCents: 500 })
+        .expect(201);
+
+      const res = await request(app.getHttpServer())
+        .patch(`/products/${created.body.data.id}`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send(body)
+        .expect(400);
+
+      expect(res.body.statusCode).toBe(400);
+      expect(res.body.error).toBe('Bad Request');
+      expect(Array.isArray(res.body.message)).toBe(true);
+    });
+
+    it('retorna 404 com "Produto não encontrado." para id inexistente (CA4)', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+
+      const res = await request(app.getHttpServer())
+        .patch('/products/prod-inexistente-999')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Qualquer',
+          barcode: uniqueBarcode(36),
+          priceCents: 500,
+        })
+        .expect(404);
+
+      expect(res.body.statusCode).toBe(404);
+      expect(res.body.message).toBe('Produto não encontrado.');
+    });
+
+    it('retorna 403 para OPERATOR (CA4)', async () => {
+      const operatorToken = await login(
+        process.env.SEED_OPERATOR_EMAIL!,
+        process.env.SEED_OPERATOR_PASSWORD!,
+      );
+
+      const res = await request(app.getHttpServer())
+        .patch('/products/qualquer-id')
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .send({
+          name: 'Bloqueado',
+          barcode: uniqueBarcode(37),
+          priceCents: 500,
+        })
+        .expect(403);
+
+      expect(res.body.statusCode).toBe(403);
+    });
+
+    it('retorna 401 sem token, com token inválido ou expirado', async () => {
+      const jwt = new JwtService({ secret: process.env.JWT_SECRET });
+      const vencido = await jwt.signAsync(
+        { sub: 'qualquer-id', role: 'MANAGER' },
+        { expiresIn: -10 },
+      );
+      const payload = {
+        name: 'Teste',
+        barcode: uniqueBarcode(38),
+        priceCents: 500,
+      };
+
+      await request(app.getHttpServer())
+        .patch('/products/qualquer-id')
+        .send(payload)
+        .expect(401);
+
+      await request(app.getHttpServer())
+        .patch('/products/qualquer-id')
+        .set('Authorization', 'Bearer token-invalido')
+        .send(payload)
+        .expect(401);
+
+      await request(app.getHttpServer())
+        .patch('/products/qualquer-id')
+        .set('Authorization', `Bearer ${vencido}`)
+        .send(payload)
+        .expect(401);
+    });
+  });
+
+  describe('PATCH /products/:id/deactivate', () => {
+    it('desativa produto ativo, bloqueia busca/barcode/POST /sales e preserva venda antiga (CA3)', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const operatorToken = await login(
+        process.env.SEED_OPERATOR_EMAIL!,
+        process.env.SEED_OPERATOR_PASSWORD!,
+      );
+      const barcode = uniqueBarcode(40);
+      createdBarcodes.push(barcode);
+
+      const createRes = await request(app.getHttpServer())
+        .post('/products')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Biscoito Wxy7 Especial',
+          barcode,
+          priceCents: 650,
+        })
+        .expect(201);
+      const productId = createRes.body.data.id as string;
+
+      const oldSaleRes = await request(app.getHttpServer())
+        .post('/sales')
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .send({ items: [{ productId, quantity: 3 }] })
+        .expect(201);
+      const oldSaleId = oldSaleRes.body.data.id as string;
+      createdSaleIds.push(oldSaleId);
+
+      const deactivateRes = await request(app.getHttpServer())
+        .patch(`/products/${productId}/deactivate`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(200);
+
+      expect(deactivateRes.body.data).toEqual({
+        id: productId,
+        name: 'Biscoito Wxy7 Especial',
+        barcode,
+        priceCents: 650,
+        active: false,
+        createdAt: expect.any(String),
+      });
+
+      const operatorList = await request(app.getHttpServer())
+        .get('/products?search=wxy7')
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .expect(200);
+      expect(operatorList.body.data).toEqual([]);
+
+      const managerList = await request(app.getHttpServer())
+        .get('/products?search=wxy7')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(200);
+      expect(managerList.body.data).toHaveLength(1);
+      expect(managerList.body.data[0].active).toBe(false);
+
+      await request(app.getHttpServer())
+        .get(`/products/barcode/${barcode}`)
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .expect(404);
+
+      await request(app.getHttpServer())
+        .post('/sales')
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .send({ items: [{ productId, quantity: 1 }] })
+        .expect(422);
+
+      const oldSaleAfterDeactivate = await request(app.getHttpServer())
+        .get(`/sales/${oldSaleId}`)
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .expect(200);
+      expect(oldSaleAfterDeactivate.body.data.totalCents).toBe(1950);
+      expect(oldSaleAfterDeactivate.body.data.items[0].productId).toBe(
+        productId,
+      );
+      expect(oldSaleAfterDeactivate.body.data.items[0].unitPriceCents).toBe(
+        650,
+      );
+    });
+
+    it('retorna 422 com "O produto já está desativado." quando produto já está inativo (CA5)', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const barcode = uniqueBarcode(41);
+      createdBarcodes.push(barcode);
+
+      const product = await prisma.product.create({
+        data: {
+          name: 'Produto Já Inativo',
+          barcode,
+          priceCents: 490,
+          active: false,
+        },
+      });
+
+      const res = await request(app.getHttpServer())
+        .patch(`/products/${product.id}/deactivate`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(422);
+
+      expect(res.body.statusCode).toBe(422);
+      expect(res.body.message).toBe('O produto já está desativado.');
+    });
+
+    it('retorna 404 com "Produto não encontrado." para id inexistente (CA4)', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+
+      const res = await request(app.getHttpServer())
+        .patch('/products/prod-inexistente-999/deactivate')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(404);
+
+      expect(res.body.statusCode).toBe(404);
+      expect(res.body.message).toBe('Produto não encontrado.');
+    });
+
+    it('retorna 403 para OPERATOR (CA4)', async () => {
+      const operatorToken = await login(
+        process.env.SEED_OPERATOR_EMAIL!,
+        process.env.SEED_OPERATOR_PASSWORD!,
+      );
+
+      const res = await request(app.getHttpServer())
+        .patch('/products/qualquer-id/deactivate')
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .expect(403);
+
+      expect(res.body.statusCode).toBe(403);
+    });
+
+    it('retorna 401 sem token, com token inválido ou expirado', async () => {
+      const jwt = new JwtService({ secret: process.env.JWT_SECRET });
+      const vencido = await jwt.signAsync(
+        { sub: 'qualquer-id', role: 'MANAGER' },
+        { expiresIn: -10 },
+      );
+
+      await request(app.getHttpServer())
+        .patch('/products/qualquer-id/deactivate')
+        .expect(401);
+
+      await request(app.getHttpServer())
+        .patch('/products/qualquer-id/deactivate')
+        .set('Authorization', 'Bearer token-invalido')
+        .expect(401);
+
+      await request(app.getHttpServer())
+        .patch('/products/qualquer-id/deactivate')
+        .set('Authorization', `Bearer ${vencido}`)
+        .expect(401);
     });
   });
 });

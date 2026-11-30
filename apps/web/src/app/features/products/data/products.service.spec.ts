@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { API_URL } from '../../../core/config/api-url';
-import { Product, ProductsService } from './products.service';
+import { Product, ProductsService, UpdateProductPayload } from './products.service';
 
 describe('ProductsService', () => {
   let service: ProductsService;
@@ -72,5 +72,60 @@ describe('ProductsService', () => {
     req.flush({ data: created });
 
     expect(result).toEqual(created);
+  });
+
+  it('update(id, payload) faz PATCH /products/:id com id codificado e desembrulha { data }', () => {
+    const productId = 'prod/1 2';
+    const payload: UpdateProductPayload = {
+      name: 'Refrigerante Cola Zero 350ml',
+      barcode: '7891234567891',
+      priceCents: 600,
+    };
+    const updated: Product = {
+      id: productId,
+      name: payload.name,
+      barcode: payload.barcode,
+      priceCents: payload.priceCents,
+      active: true,
+      createdAt: '2026-11-25T10:00:00.000Z',
+    };
+    let result: Product | undefined;
+
+    service.update(productId, payload).subscribe((data) => {
+      result = data;
+    });
+
+    const req = controller.expectOne(`${apiUrl}/products/${encodeURIComponent(productId)}`);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual(payload);
+    req.flush({ data: updated });
+
+    expect(result).toEqual(updated);
+  });
+
+  it('deactivate(id) faz PATCH /products/:id/deactivate com id codificado e desembrulha { data }', () => {
+    const productId = 'prod/1 2';
+    const deactivated: Product = {
+      id: productId,
+      name: 'Refrigerante Cola 350ml',
+      barcode: '7891234567890',
+      priceCents: 550,
+      active: false,
+      createdAt: '2026-11-25T10:00:00.000Z',
+    };
+    let result: Product | undefined;
+
+    service.deactivate(productId).subscribe((data) => {
+      result = data;
+    });
+
+    const req = controller.expectOne(
+      `${apiUrl}/products/${encodeURIComponent(productId)}/deactivate`,
+    );
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({});
+    req.flush({ data: deactivated });
+
+    expect(result).toEqual(deactivated);
   });
 });
