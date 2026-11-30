@@ -29,7 +29,7 @@
   - Teste primeiro: testes unitários em `products.service.spec.ts` (`update` mantendo barcode, alterando barcode livre, `409` duplicado/P2002, `404`; `deactivate` em ativo, `404`, `422` já desativado/corrida `count === 0`) e testes e2e em `apps/api/test/products.e2e-spec.ts` contra PostgreSQL real cobrindo `PATCH /products/:id` (`200` + preservação de `SaleItem.unitPriceCents` em venda antiga e novo preço em nova venda, `400`, `401`, `403`, `404`, `409`) e `PATCH /products/:id/deactivate` (`200` + invisibilidade em `GET /products`, `404` em `GET /products/barcode/:barcode`, `422` em `POST /sales` preservando venda antiga, `401`, `403`, `404`, `422` já desativado); falham porque DTO, rotas e métodos ainda não existem
   - Arquivos previstos: `apps/api/src/modules/products/dto/update-product.dto.ts`, `apps/api/src/modules/products/products.controller.ts`, `apps/api/src/modules/products/products.service.ts`, `apps/api/src/modules/products/products.service.spec.ts`, `apps/api/test/products.e2e-spec.ts`
 
-- [ ] **Tarefa 2 — Adicionar `update()` e `deactivate()` ao `ProductsService`**
+- [x] **Tarefa 2 — Adicionar `update()` e `deactivate()` ao `ProductsService`**
   - Cobre: CA1 (`PATCH /products/:id` com `encodeURIComponent(id)`), CA3 (`PATCH /products/:id/deactivate` com `encodeURIComponent(id)`)
   - Teste primeiro: testes unitários em `products.service.spec.ts` validando `update()` e `deactivate()` enviando `PATCH` para as URLs codificadas e desembrulhando `{ data }`; falham porque os métodos ainda não existem
   - Arquivos previstos: `apps/web/src/app/features/products/data/products.service.ts`, `apps/web/src/app/features/products/data/products.service.spec.ts`

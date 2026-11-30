@@ -18,6 +18,12 @@ export interface CreateProductPayload {
   priceCents: number;
 }
 
+export interface UpdateProductPayload {
+  name: string;
+  barcode: string;
+  priceCents: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ProductsService {
   private readonly http = inject(HttpClient);
@@ -32,6 +38,18 @@ export class ProductsService {
   create(payload: CreateProductPayload): Observable<Product> {
     return this.http
       .post<{ data: Product }>(`${this.apiUrl}/products`, payload)
+      .pipe(map((response) => response.data));
+  }
+
+  update(id: string, payload: UpdateProductPayload): Observable<Product> {
+    return this.http
+      .patch<{ data: Product }>(`${this.apiUrl}/products/${encodeURIComponent(id)}`, payload)
+      .pipe(map((response) => response.data));
+  }
+
+  deactivate(id: string): Observable<Product> {
+    return this.http
+      .patch<{ data: Product }>(`${this.apiUrl}/products/${encodeURIComponent(id)}/deactivate`, {})
       .pipe(map((response) => response.data));
   }
 }
