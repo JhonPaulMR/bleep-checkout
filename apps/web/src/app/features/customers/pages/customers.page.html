@@ -106,7 +106,7 @@
           </span>
         </div>
 
-        <div class="relative flex w-full items-center sm:max-w-xs">
+        <div class="relative flex min-w-0 w-full items-center sm:max-w-xs">
           <span
             class="material-symbols-outlined pointer-events-none absolute left-3 text-[18px] text-texto-suave"
             aria-hidden="true"
@@ -119,7 +119,7 @@
             data-testid="customer-search-input"
             placeholder="Buscar por nome ou CPF..."
             aria-label="Buscar por nome ou CPF"
-            class="glass-input w-full rounded-xl py-xs pl-9 pr-md text-corpo text-texto placeholder:text-texto-suave"
+            class="glass-input min-w-0 w-full flex-1 rounded-xl py-xs pl-9 pr-md text-corpo text-texto placeholder:text-texto-suave"
             [ngModel]="searchTerm()"
             (ngModelChange)="searchTerm.set($event)"
           />
@@ -221,7 +221,7 @@
       data-testid="customer-modal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
     >
-      <div class="glass-modal w-full max-w-lg overflow-hidden rounded-2xl">
+      <div class="glass-modal max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl">
         <div
           class="flex items-start justify-between gap-md border-b border-desabilitado/40 bg-superficie/40 px-lg py-md"
         >
@@ -382,7 +382,7 @@
       data-testid="credit-modal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
     >
-      <div class="glass-modal w-full max-w-lg overflow-hidden rounded-2xl">
+      <div class="glass-modal max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl">
         <div
           class="flex items-start justify-between gap-md border-b border-desabilitado/40 bg-superficie/40 px-lg py-md"
         >

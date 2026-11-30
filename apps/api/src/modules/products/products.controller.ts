@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -143,5 +144,50 @@ export class ProductsController {
   })
   deactivate(@Param('id') id: string) {
     return this.products.deactivate(id);
+  }
+
+  @Patch(':id/activate')
+  @Roles(Role.MANAGER)
+  @ApiOperation({ summary: 'Reativa um produto desativado do catálogo' })
+  @ApiParam({ name: 'id', description: 'Identificador do produto' })
+  @ApiResponse({ status: 200, description: 'Produto reativado com sucesso' })
+  @ApiResponse({
+    status: 401,
+    description: 'Sessão ausente, inválida ou expirada',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Acesso permitido apenas para gerentes',
+  })
+  @ApiResponse({ status: 404, description: 'Produto não encontrado.' })
+  @ApiResponse({
+    status: 422,
+    description: 'O produto já está ativo.',
+  })
+  activate(@Param('id') id: string) {
+    return this.products.activate(id);
+  }
+
+  @Delete(':id')
+  @Roles(Role.MANAGER)
+  @ApiOperation({ summary: 'Remove um produto sem vendas registradas' })
+  @ApiParam({ name: 'id', description: 'Identificador do produto' })
+  @ApiResponse({ status: 200, description: 'Produto removido com sucesso' })
+  @ApiResponse({
+    status: 401,
+    description: 'Sessão ausente, inválida ou expirada',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Acesso permitido apenas para gerentes',
+  })
+  @ApiResponse({ status: 404, description: 'Produto não encontrado.' })
+  @ApiResponse({
+    status: 422,
+    description:
+      'Não é possível remover um produto que já possui vendas registradas. Desative-o para preservá-lo no histórico.',
+  })
+  remove(@Param('id') id: string) {
+    return this.products.remove(id);
   }
 }

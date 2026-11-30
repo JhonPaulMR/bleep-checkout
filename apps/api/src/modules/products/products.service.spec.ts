@@ -17,6 +17,10 @@ describe('ProductsService', () => {
       create: ReturnType<typeof vi.fn>;
       update: ReturnType<typeof vi.fn>;
       updateMany: ReturnType<typeof vi.fn>;
+      delete: ReturnType<typeof vi.fn>;
+    };
+    saleItem: {
+      count: ReturnType<typeof vi.fn>;
     };
   };
   let service: ProductsService;
@@ -31,6 +35,10 @@ describe('ProductsService', () => {
         create: vi.fn(),
         update: vi.fn(),
         updateMany: vi.fn(),
+        delete: vi.fn(),
+      },
+      saleItem: {
+        count: vi.fn(),
       },
     };
     service = new ProductsService(prisma as unknown as PrismaService);
@@ -437,6 +445,126 @@ describe('ProductsService', () => {
       expect(erro).toBeInstanceOf(UnprocessableEntityException);
       expect(erro.message).toBe('O produto já está desativado.');
       expect(prisma.product.findUniqueOrThrow).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('activate', () => {
+    const inactiveProduct = {
+      id: 'prod-1',
+      name: 'Café Expresso 250g',
+      barcode: '7891000100103',
+      priceCents: 1490,
+      active: false,
+      createdAt: new Date('2026-11-25T18:00:00.000Z'),
+    };
+
+    it('reativa produto inativo com updateMany condicional e retorna registro atualizado', async () => {
+      prisma.product.findUnique.mockResolvedValue(inactiveProduct);
+      prisma.product.updateMany.mockResolvedValue({ count: 1 });
+      const activated = { ...inactiveProduct, active: true };
+      prisma.product.findUniqueOrThrow.mockResolvedValue(activated);
+
+      const result = await service.activate('prod-1');
+
+      expect(prisma.product.findUnique).toHaveBeenCalledWith({
+        where: { id: 'prod-1' },
+      });
+      expect(prisma.product.updateMany).toHaveBeenCalledWith({
+        where: { id: 'prod-1', active: false },
+        data: { active: true },
+      });
+      expect(prisma.product.findUniqueOrThrow).toHaveBeenCalledWith({
+        where: { id: 'prod-1' },
+      });
+      expect(result).toEqual(activated);
+    });
+
+    it('rejeita com NotFoundException quando produto não existe', async () => {
+      prisma.product.findUnique.mockResolvedValue(null);
+
+      const erro = await service.activate('prod-inexistente').catch((e) => e);
+
+      expect(erro).toBeInstanceOf(NotFoundException);
+      expect(erro.message).toBe('Produto não encontrado.');
+      expect(prisma.product.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('rejeita com UnprocessableEntityException quando produto já está ativo', async () => {
+      prisma.product.findUnique.mockResolvedValue({
+        ...inactiveProduct,
+        active: true,
+      });
+
+      const erro = await service.activate('prod-1').catch((e) => e);
+
+      expect(erro).toBeInstanceOf(UnprocessableEntityException);
+      expect(erro.message).toBe('O produto já está ativo.');
+      expect(prisma.product.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('rejeita com UnprocessableEntityException quando updateMany retorna count 0 (corrida)', async () => {
+      prisma.product.findUnique.mockResolvedValue(inactiveProduct);
+      prisma.product.updateMany.mockResolvedValue({ count: 0 });
+
+      const erro = await service.activate('prod-1').catch((e) => e);
+
+      expect(erro).toBeInstanceOf(UnprocessableEntityException);
+      expect(erro.message).toBe('O produto já está ativo.');
+      expect(prisma.product.findUniqueOrThrow).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('remove', () => {
+    const existingProduct = {
+      id: 'prod-1',
+      name: 'Café Expresso 250g',
+      barcode: '7891000100103',
+      priceCents: 1490,
+      active: true,
+      createdAt: new Date('2026-11-25T18:00:00.000Z'),
+    };
+
+    it('remove produto sem vendas registradas e retorna { id }', async () => {
+      prisma.product.findUnique.mockResolvedValue(existingProduct);
+      prisma.saleItem.count.mockResolvedValue(0);
+      prisma.product.delete.mockResolvedValue(existingProduct);
+
+      const result = await service.remove('prod-1');
+
+      expect(prisma.product.findUnique).toHaveBeenCalledWith({
+        where: { id: 'prod-1' },
+      });
+      expect(prisma.saleItem.count).toHaveBeenCalledWith({
+        where: { productId: 'prod-1' },
+      });
+      expect(prisma.product.delete).toHaveBeenCalledWith({
+        where: { id: 'prod-1' },
+      });
+      expect(result).toEqual({ id: 'prod-1' });
+    });
+
+    it('rejeita com NotFoundException quando produto não existe', async () => {
+      prisma.product.findUnique.mockResolvedValue(null);
+
+      const erro = await service.remove('prod-inexistente').catch((e) => e);
+
+      expect(erro).toBeInstanceOf(NotFoundException);
+      expect(erro.message).toBe('Produto não encontrado.');
+      expect(prisma.saleItem.count).not.toHaveBeenCalled();
+      expect(prisma.product.delete).not.toHaveBeenCalled();
+    });
+
+    it('rejeita com UnprocessableEntityException quando produto possui vendas registradas', async () => {
+      prisma.product.findUnique.mockResolvedValue(existingProduct);
+      prisma.saleItem.count.mockResolvedValue(2);
+
+      const erro = await service.remove('prod-1').catch((e) => e);
+
+      expect(erro).toBeInstanceOf(UnprocessableEntityException);
+      expect(erro.message).toBe(
+        'Não é possível remover um produto que já possui vendas registradas. Desative-o para preservá-lo no histórico.',
+      );
+      expect(prisma.product.delete).not.toHaveBeenCalled();
     });
   });
 });

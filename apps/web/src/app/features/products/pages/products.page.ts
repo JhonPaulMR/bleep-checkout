@@ -69,6 +69,13 @@ export class ProductsPage implements OnInit {
   protected readonly deactivating = signal(false);
   protected readonly deactivateError = signal<string | null>(null);
 
+  protected readonly activatingIds = signal<ReadonlySet<string>>(new Set());
+  protected readonly activateError = signal<string | null>(null);
+
+  protected readonly deleteTarget = signal<Product | null>(null);
+  protected readonly deleting = signal(false);
+  protected readonly deleteError = signal<string | null>(null);
+
   protected readonly nameError = computed(() =>
     this.name().trim() === '' ? 'Informe o nome do produto.' : null,
   );
@@ -246,8 +253,76 @@ export class ProductsPage implements OnInit {
     });
   }
 
+  protected isActivating(id: string): boolean {
+    return this.activatingIds().has(id);
+  }
+
+  protected activateProduct(product: Product): void {
+    if (product.active || this.isActivating(product.id)) return;
+
+    this.activateError.set(null);
+    this.activatingIds.update((current) => {
+      const next = new Set(current);
+      next.add(product.id);
+      return next;
+    });
+
+    this.productsService.activate(product.id).subscribe({
+      next: (updated) => {
+        this.products.update((current) =>
+          current.map((item) => (item.id === updated.id ? updated : item)),
+        );
+        this.clearActivating(product.id);
+      },
+      error: (err: unknown) => {
+        this.clearActivating(product.id);
+        if (err instanceof HttpErrorResponse && err.status === 401) return;
+        this.activateError.set(extractApiErrorMessage(err));
+      },
+    });
+  }
+
+  protected openDeleteConfirm(product: Product): void {
+    if (this.deleting()) return;
+    this.deleteError.set(null);
+    this.deleteTarget.set(product);
+  }
+
+  protected closeDeleteConfirm(): void {
+    if (this.deleting()) return;
+    this.deleteTarget.set(null);
+    this.deleteError.set(null);
+  }
+
+  protected confirmDelete(): void {
+    const target = this.deleteTarget();
+    if (!target || this.deleting()) return;
+
+    this.deleting.set(true);
+    this.deleteError.set(null);
+
+    this.productsService.remove(target.id).subscribe({
+      next: () => {
+        this.products.update((current) => current.filter((item) => item.id !== target.id));
+        this.deleting.set(false);
+        this.deleteTarget.set(null);
+        this.deleteError.set(null);
+      },
+      error: (err: unknown) => {
+        this.deleting.set(false);
+        if (err instanceof HttpErrorResponse && err.status === 401) return;
+        this.deleteError.set(extractApiErrorMessage(err));
+      },
+    });
+  }
+
   protected onWindowKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Escape') return;
+    if (this.deleteTarget() && !this.deleting()) {
+      event.preventDefault();
+      this.closeDeleteConfirm();
+      return;
+    }
     if (this.deactivateTarget() && !this.deactivating()) {
       event.preventDefault();
       this.closeDeactivateConfirm();
@@ -257,6 +332,14 @@ export class ProductsPage implements OnInit {
       event.preventDefault();
       this.closeModal();
     }
+  }
+
+  private clearActivating(id: string): void {
+    this.activatingIds.update((current) => {
+      const next = new Set(current);
+      next.delete(id);
+      return next;
+    });
   }
 
   private resetForm(): void {

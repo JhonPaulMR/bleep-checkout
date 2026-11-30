@@ -20,6 +20,8 @@ describe('ProductsPage', () => {
   let createSpy: ReturnType<typeof vi.fn>;
   let updateSpy: ReturnType<typeof vi.fn>;
   let deactivateSpy: ReturnType<typeof vi.fn>;
+  let activateSpy: ReturnType<typeof vi.fn>;
+  let removeSpy: ReturnType<typeof vi.fn>;
 
   const cafeProduct: Product = {
     id: 'prod-1',
@@ -77,6 +79,13 @@ describe('ProductsPage', () => {
         id,
         active: false,
       }),
+    activateImpl: (id: string) => Observable<Product> = (id) =>
+      of({
+        ...inactiveProduct,
+        id,
+        active: true,
+      }),
+    removeImpl: (id: string) => Observable<{ id: string }> = (id) => of({ id }),
   ) {
     listSpy = vi.fn().mockReturnValue(
       Array.isArray(initialProducts) ? of(initialProducts) : initialProducts,
@@ -84,6 +93,8 @@ describe('ProductsPage', () => {
     createSpy = vi.fn().mockImplementation(createImpl);
     updateSpy = vi.fn().mockImplementation(updateImpl);
     deactivateSpy = vi.fn().mockImplementation(deactivateImpl);
+    activateSpy = vi.fn().mockImplementation(activateImpl);
+    removeSpy = vi.fn().mockImplementation(removeImpl);
 
     TestBed.configureTestingModule({
       imports: [ProductsPage],
@@ -95,6 +106,8 @@ describe('ProductsPage', () => {
             create: createSpy,
             update: updateSpy,
             deactivate: deactivateSpy,
+            activate: activateSpy,
+            remove: removeSpy,
           },
         },
       ],
@@ -933,5 +946,216 @@ describe('ProductsPage', () => {
     expect(el.querySelector('[data-testid="deactivate-product-error"]')?.textContent).toContain(
       'O produto já está desativado.',
     );
+  });
+
+  it('exibe botão Reativar apenas para produtos inativos, bloqueia duplo clique e atualiza selo e contador ao reativar', async () => {
+    const activate$ = new Subject<Product>();
+    const fixture = setup(
+      [cafeProduct, inactiveProduct],
+      undefined,
+      undefined,
+      undefined,
+      () => activate$,
+    );
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('[data-testid="active-products-count"]')?.textContent?.trim()).toBe('1');
+
+    const rows = Array.from(el.querySelectorAll('tbody tr'));
+    expect(rows[0].querySelector('[data-testid="activate-product-btn"]')).toBeNull();
+
+    const activateBtn = rows[1].querySelector<HTMLButtonElement>(
+      '[data-testid="activate-product-btn"]',
+    )!;
+    expect(activateBtn).not.toBeNull();
+    expect(activateBtn.textContent).toContain('Reativar');
+    expect(activateBtn.textContent).toContain('check_circle');
+
+    activateBtn.click();
+    await fixture.whenStable();
+
+    expect(activateSpy).toHaveBeenCalledTimes(1);
+    expect(activateSpy).toHaveBeenCalledWith('prod-3');
+    expect(activateBtn.disabled).toBe(true);
+    expect(activateBtn.textContent).toContain('Reativando...');
+
+    // Duplo clique durante carregamento é ignorado
+    activateBtn.click();
+    await fixture.whenStable();
+    expect(activateSpy).toHaveBeenCalledTimes(1);
+
+    activate$.next({ ...inactiveProduct, active: true });
+    activate$.complete();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="active-products-count"]')?.textContent?.trim()).toBe('2');
+    const updatedRows = Array.from(el.querySelectorAll('tbody tr'));
+    expect(updatedRows[1].textContent).toContain('Disponível');
+    expect(updatedRows[1].querySelector('[data-testid="activate-product-btn"]')).toBeNull();
+  });
+
+  it('exibe erro ao falhar reativação de produto', async () => {
+    const fixture = setup(
+      [inactiveProduct],
+      undefined,
+      undefined,
+      undefined,
+      () => throwError(() => new HttpErrorResponse({ status: 0, statusText: 'Unknown Error' })),
+    );
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="activate-product-btn"]')!.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="activate-product-error"]')?.textContent).toContain(
+      'Não foi possível conectar. Tente novamente.',
+    );
+    expect(
+      el.querySelector<HTMLButtonElement>('[data-testid="activate-product-btn"]')?.disabled,
+    ).toBe(false);
+  });
+
+  it('abre confirmação de remoção e fecha por Voltar ou Escape sem chamar ProductsService.remove', async () => {
+    const fixture = setup([cafeProduct]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="delete-product-btn"]')!.click();
+    await fixture.whenStable();
+
+    const modal = el.querySelector('[data-testid="delete-product-modal"]');
+    expect(modal).not.toBeNull();
+    expect(modal?.textContent).toContain('Café Torrado 500g');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="cancel-delete-product-btn"]')!.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="delete-product-modal"]')).toBeNull();
+    expect(removeSpy).not.toHaveBeenCalled();
+
+    el.querySelector<HTMLButtonElement>('[data-testid="delete-product-btn"]')!.click();
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="delete-product-modal"]')).not.toBeNull();
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="delete-product-modal"]')).toBeNull();
+    expect(removeSpy).not.toHaveBeenCalled();
+  });
+
+  it('confirma remoção, bloqueia duplo clique e Escape durante envio, e remove produto da tabela', async () => {
+    const remove$ = new Subject<{ id: string }>();
+    const fixture = setup(
+      [cafeProduct, leiteProduct],
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      () => remove$,
+    );
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('[data-testid="active-products-count"]')?.textContent?.trim()).toBe('2');
+
+    el.querySelectorAll<HTMLButtonElement>('[data-testid="delete-product-btn"]')[0].click();
+    await fixture.whenStable();
+
+    const confirmBtn = el.querySelector<HTMLButtonElement>(
+      '[data-testid="confirm-delete-product-btn"]',
+    )!;
+    const cancelBtn = el.querySelector<HTMLButtonElement>(
+      '[data-testid="cancel-delete-product-btn"]',
+    )!;
+
+    confirmBtn.click();
+    await fixture.whenStable();
+
+    expect(removeSpy).toHaveBeenCalledTimes(1);
+    expect(removeSpy).toHaveBeenCalledWith('prod-1');
+    expect(confirmBtn.disabled).toBe(true);
+    expect(cancelBtn.disabled).toBe(true);
+    expect(confirmBtn.textContent).toContain('Removendo...');
+
+    confirmBtn.click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(removeSpy).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('[data-testid="delete-product-modal"]')).not.toBeNull();
+
+    remove$.next({ id: 'prod-1' });
+    remove$.complete();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="delete-product-modal"]')).toBeNull();
+    expect(el.querySelector('[data-testid="active-products-count"]')?.textContent?.trim()).toBe('1');
+    const rows = Array.from(el.querySelectorAll('tbody tr'));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].textContent).toContain('Leite Integral 1L');
+  });
+
+  it('falha de rede e 422 na remoção exibem erro claro no modal e mantêm modal aberto', async () => {
+    let attempts = 0;
+    const fixture = setup(
+      [cafeProduct],
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      () => {
+        attempts += 1;
+        if (attempts === 1) {
+          return throwError(() => new HttpErrorResponse({ status: 0, statusText: 'Unknown Error' }));
+        }
+        return throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 422,
+              statusText: 'Unprocessable Entity',
+              error: { message: 'Produto possui vendas vinculadas e não pode ser removido.' },
+            }),
+        );
+      },
+    );
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="delete-product-btn"]')!.click();
+    await fixture.whenStable();
+
+    const confirmBtn = el.querySelector<HTMLButtonElement>(
+      '[data-testid="confirm-delete-product-btn"]',
+    )!;
+    confirmBtn.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="delete-product-modal"]')).not.toBeNull();
+    expect(confirmBtn.disabled).toBe(false);
+    expect(el.querySelector('[data-testid="delete-product-error"]')?.textContent).toContain(
+      'Não foi possível conectar. Tente novamente.',
+    );
+
+    confirmBtn.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="delete-product-modal"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="delete-product-error"]')?.textContent).toContain(
+      'Produto possui vendas vinculadas e não pode ser removido.',
+    );
+  });
+
+  it('barra de busca mantém min-w-0 flex-1 para evitar corte em qualquer largura', async () => {
+    const fixture = setup([cafeProduct]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    const searchInput = el.querySelector<HTMLInputElement>(
+      'input[placeholder="Buscar por código ou nome..."]',
+    )!;
+    expect(searchInput.classList.contains('min-w-0')).toBe(true);
+    expect(searchInput.classList.contains('flex-1')).toBe(true);
   });
 });

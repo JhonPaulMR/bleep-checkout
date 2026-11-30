@@ -19,6 +19,12 @@ export interface CreateOperatorPayload {
   password: string;
 }
 
+export interface UpdateOperatorPayload {
+  name: string;
+  email: string;
+  password?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class OperatorsService {
   private readonly http = inject(HttpClient);
@@ -33,6 +39,18 @@ export class OperatorsService {
   create(payload: CreateOperatorPayload): Observable<Operator> {
     return this.http
       .post<{ data: Operator }>(`${this.apiUrl}/users`, payload)
+      .pipe(map((response) => response.data));
+  }
+
+  update(id: string, payload: UpdateOperatorPayload): Observable<Operator> {
+    return this.http
+      .patch<{ data: Operator }>(`${this.apiUrl}/users/${encodeURIComponent(id)}`, payload)
+      .pipe(map((response) => response.data));
+  }
+
+  remove(id: string): Observable<{ id: string }> {
+    return this.http
+      .delete<{ data: { id: string } }>(`${this.apiUrl}/users/${encodeURIComponent(id)}`)
       .pipe(map((response) => response.data));
   }
 }

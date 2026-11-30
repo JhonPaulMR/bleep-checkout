@@ -3,11 +3,16 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { Role } from '../../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { CreateOperatorDto } from './dto/create-operator.dto.js';
+import { UpdateUserDto } from './dto/update-user.dto.js';
+
+const OPERATOR_NOT_FOUND_MESSAGE = 'Operador não encontrado.';
+const DUPLICATE_ACCESS_EMAIL_MESSAGE = 'Já existe um acesso com este e-mail.';
 
 const PUBLIC_USER_SELECT = {
   id: true,
@@ -78,5 +83,82 @@ export class UsersService {
     }
 
     return user;
+  }
+
+  async updateOperator(id: string, dto: UpdateUserDto) {
+    const existing = await this.findOperatorOrThrow(
+      id,
+      'Apenas operadores de caixa podem ser editados por esta rota.',
+    );
+
+    const name = dto.name.trim();
+    const email = dto.email.trim().toLowerCase();
+
+    if (email !== existing.email) {
+      const duplicate = await this.findByEmail(email);
+      if (duplicate) {
+        throw new ConflictException(DUPLICATE_ACCESS_EMAIL_MESSAGE);
+      }
+    }
+
+    const passwordHash = dto.password
+      ? await argon2.hash(dto.password)
+      : undefined;
+
+    try {
+      return await this.prisma.user.update({
+        where: { id },
+        data: {
+          name,
+          email,
+          ...(passwordHash ? { passwordHash } : {}),
+        },
+        select: PUBLIC_USER_SELECT,
+      });
+    } catch (error) {
+      if (this.isUniqueConstraintError(error)) {
+        throw new ConflictException(DUPLICATE_ACCESS_EMAIL_MESSAGE);
+      }
+      throw error;
+    }
+  }
+
+  async deleteOperator(id: string) {
+    await this.findOperatorOrThrow(
+      id,
+      'Apenas operadores de caixa podem ser removidos.',
+    );
+
+    const salesCount = await this.prisma.sale.count({
+      where: { operatorId: id },
+    });
+    if (salesCount > 0) {
+      throw new UnprocessableEntityException(
+        'Não é possível remover um operador que já possui vendas registradas.',
+      );
+    }
+
+    await this.prisma.user.delete({ where: { id } });
+
+    return { id };
+  }
+
+  private async findOperatorOrThrow(id: string, nonOperatorMessage: string) {
+    const existing = await this.prisma.user.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException(OPERATOR_NOT_FOUND_MESSAGE);
+    }
+    if (existing.role !== Role.OPERATOR) {
+      throw new UnprocessableEntityException(nonOperatorMessage);
+    }
+    return existing;
+  }
+
+  private isUniqueConstraintError(error: unknown): boolean {
+    return (
+      typeof error === 'object' &&
+      error !== null &&
+      (error as { code?: unknown }).code === 'P2002'
+    );
   }
 }

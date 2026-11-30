@@ -945,4 +945,249 @@ describe('Produtos — POST /products e GET /products (e2e)', () => {
         .expect(401);
     });
   });
+
+  describe('PATCH /products/:id/activate', () => {
+    it('reativa produto desativado (200) e volta a exibi-lo para OPERATOR', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const operatorToken = await login(
+        process.env.SEED_OPERATOR_EMAIL!,
+        process.env.SEED_OPERATOR_PASSWORD!,
+      );
+      const barcode = uniqueBarcode(50);
+      createdBarcodes.push(barcode);
+
+      const product = await prisma.product.create({
+        data: {
+          name: 'Produto Reativar Teste',
+          barcode,
+          priceCents: 890,
+          active: false,
+        },
+      });
+
+      const activateRes = await request(app.getHttpServer())
+        .patch(`/products/${product.id}/activate`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(200);
+
+      expect(activateRes.body.data).toEqual({
+        id: product.id,
+        name: 'Produto Reativar Teste',
+        barcode,
+        priceCents: 890,
+        active: true,
+        createdAt: expect.any(String),
+      });
+
+      const barcodeRes = await request(app.getHttpServer())
+        .get(`/products/barcode/${barcode}`)
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .expect(200);
+
+      expect(barcodeRes.body.data.id).toBe(product.id);
+    });
+
+    it('retorna 422 com "O produto já está ativo." quando produto já está ativo', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const barcode = uniqueBarcode(51);
+      createdBarcodes.push(barcode);
+
+      const product = await prisma.product.create({
+        data: {
+          name: 'Produto Já Ativo',
+          barcode,
+          priceCents: 550,
+          active: true,
+        },
+      });
+
+      const res = await request(app.getHttpServer())
+        .patch(`/products/${product.id}/activate`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(422);
+
+      expect(res.body.statusCode).toBe(422);
+      expect(res.body.message).toBe('O produto já está ativo.');
+    });
+
+    it('retorna 404 com "Produto não encontrado." para id inexistente', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+
+      const res = await request(app.getHttpServer())
+        .patch('/products/prod-inexistente-999/activate')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(404);
+
+      expect(res.body.statusCode).toBe(404);
+      expect(res.body.message).toBe('Produto não encontrado.');
+    });
+
+    it('retorna 403 para OPERATOR', async () => {
+      const operatorToken = await login(
+        process.env.SEED_OPERATOR_EMAIL!,
+        process.env.SEED_OPERATOR_PASSWORD!,
+      );
+
+      const res = await request(app.getHttpServer())
+        .patch('/products/qualquer-id/activate')
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .expect(403);
+
+      expect(res.body.statusCode).toBe(403);
+    });
+
+    it('retorna 401 sem token, com token inválido ou expirado', async () => {
+      const jwt = new JwtService({ secret: process.env.JWT_SECRET });
+      const vencido = await jwt.signAsync(
+        { sub: 'qualquer-id', role: 'MANAGER' },
+        { expiresIn: -10 },
+      );
+
+      await request(app.getHttpServer())
+        .patch('/products/qualquer-id/activate')
+        .expect(401);
+
+      await request(app.getHttpServer())
+        .patch('/products/qualquer-id/activate')
+        .set('Authorization', 'Bearer token-invalido')
+        .expect(401);
+
+      await request(app.getHttpServer())
+        .patch('/products/qualquer-id/activate')
+        .set('Authorization', `Bearer ${vencido}`)
+        .expect(401);
+    });
+  });
+
+  describe('DELETE /products/:id', () => {
+    it('remove produto sem vendas registradas (200) e retorna { id }', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const barcode = uniqueBarcode(60);
+      createdBarcodes.push(barcode);
+
+      const product = await prisma.product.create({
+        data: {
+          name: 'Produto Para Remover',
+          barcode,
+          priceCents: 490,
+          active: true,
+        },
+      });
+
+      const res = await request(app.getHttpServer())
+        .delete(`/products/${product.id}`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(200);
+
+      expect(res.body.data).toEqual({ id: product.id });
+      const found = await prisma.product.findUnique({
+        where: { id: product.id },
+      });
+      expect(found).toBeNull();
+    });
+
+    it('retorna 422 quando produto possui vendas registradas', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+      const operatorToken = await login(
+        process.env.SEED_OPERATOR_EMAIL!,
+        process.env.SEED_OPERATOR_PASSWORD!,
+      );
+      const barcode = uniqueBarcode(61);
+      createdBarcodes.push(barcode);
+
+      const createRes = await request(app.getHttpServer())
+        .post('/products')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({
+          name: 'Produto Com Venda',
+          barcode,
+          priceCents: 750,
+        })
+        .expect(201);
+      const productId = createRes.body.data.id as string;
+
+      const saleRes = await request(app.getHttpServer())
+        .post('/sales')
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .send({ items: [{ productId, quantity: 1 }] })
+        .expect(201);
+      createdSaleIds.push(saleRes.body.data.id as string);
+
+      const res = await request(app.getHttpServer())
+        .delete(`/products/${productId}`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(422);
+
+      expect(res.body.statusCode).toBe(422);
+      expect(res.body.message).toBe(
+        'Não é possível remover um produto que já possui vendas registradas. Desative-o para preservá-lo no histórico.',
+      );
+    });
+
+    it('retorna 404 com "Produto não encontrado." para id inexistente', async () => {
+      const managerToken = await login(
+        process.env.SEED_MANAGER_EMAIL!,
+        process.env.SEED_MANAGER_PASSWORD!,
+      );
+
+      const res = await request(app.getHttpServer())
+        .delete('/products/prod-inexistente-999')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .expect(404);
+
+      expect(res.body.statusCode).toBe(404);
+      expect(res.body.message).toBe('Produto não encontrado.');
+    });
+
+    it('retorna 403 para OPERATOR', async () => {
+      const operatorToken = await login(
+        process.env.SEED_OPERATOR_EMAIL!,
+        process.env.SEED_OPERATOR_PASSWORD!,
+      );
+
+      const res = await request(app.getHttpServer())
+        .delete('/products/qualquer-id')
+        .set('Authorization', `Bearer ${operatorToken}`)
+        .expect(403);
+
+      expect(res.body.statusCode).toBe(403);
+    });
+
+    it('retorna 401 sem token, com token inválido ou expirado', async () => {
+      const jwt = new JwtService({ secret: process.env.JWT_SECRET });
+      const vencido = await jwt.signAsync(
+        { sub: 'qualquer-id', role: 'MANAGER' },
+        { expiresIn: -10 },
+      );
+
+      await request(app.getHttpServer())
+        .delete('/products/qualquer-id')
+        .expect(401);
+
+      await request(app.getHttpServer())
+        .delete('/products/qualquer-id')
+        .set('Authorization', 'Bearer token-invalido')
+        .expect(401);
+
+      await request(app.getHttpServer())
+        .delete('/products/qualquer-id')
+        .set('Authorization', `Bearer ${vencido}`)
+        .expect(401);
+    });
+  });
 });

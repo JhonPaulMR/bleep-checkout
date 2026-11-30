@@ -13,6 +13,8 @@ import { OperatorsPage } from './operators.page';
 describe('OperatorsPage', () => {
   let listSpy: ReturnType<typeof vi.fn>;
   let createSpy: ReturnType<typeof vi.fn>;
+  let updateSpy: ReturnType<typeof vi.fn>;
+  let removeSpy: ReturnType<typeof vi.fn>;
 
   const existingOperator: Operator = {
     id: 'op-1',
@@ -28,13 +30,15 @@ describe('OperatorsPage', () => {
       Array.isArray(initialOperators) ? of(initialOperators) : initialOperators,
     );
     createSpy = vi.fn();
+    updateSpy = vi.fn();
+    removeSpy = vi.fn();
 
     TestBed.configureTestingModule({
       imports: [OperatorsPage],
       providers: [
         {
           provide: OperatorsService,
-          useValue: { list: listSpy, create: createSpy },
+          useValue: { list: listSpy, create: createSpy, update: updateSpy, remove: removeSpy },
         },
       ],
     });
@@ -328,5 +332,274 @@ describe('OperatorsPage', () => {
 
     controller.verify();
     sessionStorage.clear();
+  });
+
+  it('exibe botões Editar e Remover ao lado do badge Operador de caixa e abre modal de edição pré-preenchido', async () => {
+    const fixture = setup([existingOperator]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    const editBtn = el.querySelector<HTMLButtonElement>('[data-testid="edit-operator-btn"]');
+    const deleteBtn = el.querySelector<HTMLButtonElement>('[data-testid="delete-operator-btn"]');
+    expect(editBtn).not.toBeNull();
+    expect(deleteBtn).not.toBeNull();
+    expect(el.textContent).toContain('Operador de caixa');
+
+    editBtn!.click();
+    await fixture.whenStable();
+
+    const modal = el.querySelector('[data-testid="edit-operator-modal"]');
+    expect(modal).not.toBeNull();
+    expect(
+      el.querySelector<HTMLInputElement>('[data-testid="input-edit-operator-name"]')?.value,
+    ).toBe('Maria Caixa');
+    expect(
+      el.querySelector<HTMLInputElement>('[data-testid="input-edit-operator-email"]')?.value,
+    ).toBe('maria@bleep.com');
+    expect(
+      el.querySelector<HTMLInputElement>('[data-testid="input-edit-operator-password"]')?.value,
+    ).toBe('');
+    expect(modal?.textContent).toContain('Nova senha (opcional, mín. 8 caracteres)');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="cancel-edit-operator-modal"]')!.click();
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="edit-operator-modal"]')).toBeNull();
+    expect(updateSpy).not.toHaveBeenCalled();
+
+    editBtn!.click();
+    await fixture.whenStable();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="edit-operator-modal"]')).toBeNull();
+    expect(updateSpy).not.toHaveBeenCalled();
+  });
+
+  it('valida campos na edição (nome, email e senha opcional < 8 chars) sem chamar update', async () => {
+    const fixture = setup([existingOperator]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="edit-operator-btn"]')!.click();
+    await fixture.whenStable();
+
+    const nameInput = el.querySelector<HTMLInputElement>(
+      '[data-testid="input-edit-operator-name"]',
+    )!;
+    const emailInput = el.querySelector<HTMLInputElement>(
+      '[data-testid="input-edit-operator-email"]',
+    )!;
+    const passwordInput = el.querySelector<HTMLInputElement>(
+      '[data-testid="input-edit-operator-password"]',
+    )!;
+    const form = el.querySelector<HTMLFormElement>('[data-testid="edit-operator-form"]')!;
+
+    nameInput.value = '   ';
+    nameInput.dispatchEvent(new Event('input'));
+    emailInput.value = 'invalido';
+    emailInput.dispatchEvent(new Event('input'));
+    passwordInput.value = '1234567';
+    passwordInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    form.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(updateSpy).not.toHaveBeenCalled();
+    expect(el.textContent).toContain('Informe o nome');
+    expect(el.textContent).toContain('E-mail inválido');
+    expect(el.textContent).toContain('A senha deve ter pelo menos 8 caracteres');
+  });
+
+  it('salva edição sem senha quando campo opcional está vazio, bloqueia duplo clique/Esc e atualiza lista', async () => {
+    const update$ = new Subject<Operator>();
+    const fixture = setup([existingOperator]);
+    updateSpy.mockReturnValue(update$.asObservable());
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="edit-operator-btn"]')!.click();
+    await fixture.whenStable();
+
+    const nameInput = el.querySelector<HTMLInputElement>(
+      '[data-testid="input-edit-operator-name"]',
+    )!;
+    const emailInput = el.querySelector<HTMLInputElement>(
+      '[data-testid="input-edit-operator-email"]',
+    )!;
+    const submitBtn = el.querySelector<HTMLButtonElement>('[data-testid="submit-edit-operator"]')!;
+    const form = el.querySelector<HTMLFormElement>('[data-testid="edit-operator-form"]')!;
+
+    nameInput.value = '  Maria Atualizada  ';
+    nameInput.dispatchEvent(new Event('input'));
+    emailInput.value = '  maria.nova@bleep.com  ';
+    emailInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    form.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(updateSpy).toHaveBeenCalledTimes(1);
+    expect(updateSpy).toHaveBeenCalledWith('op-1', {
+      name: 'Maria Atualizada',
+      email: 'maria.nova@bleep.com',
+    });
+    expect(submitBtn.disabled).toBe(true);
+
+    form.dispatchEvent(new Event('submit'));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(updateSpy).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('[data-testid="edit-operator-modal"]')).not.toBeNull();
+
+    update$.next({
+      ...existingOperator,
+      name: 'Maria Atualizada',
+      email: 'maria.nova@bleep.com',
+    });
+    update$.complete();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="edit-operator-modal"]')).toBeNull();
+    expect(el.textContent).toContain('Maria Atualizada');
+    expect(el.textContent).toContain('maria.nova@bleep.com');
+  });
+
+  it('409 e erro de rede na edição exibem mensagem clara e mantêm modal aberto', async () => {
+    const fixture = setup([existingOperator]);
+    updateSpy
+      .mockReturnValueOnce(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 409,
+              statusText: 'Conflict',
+              error: { message: 'Já existe um usuário com este e-mail.' },
+            }),
+        ),
+      )
+      .mockReturnValueOnce(
+        throwError(() => new HttpErrorResponse({ status: 0, statusText: 'Unknown Error' })),
+      );
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="edit-operator-btn"]')!.click();
+    await fixture.whenStable();
+
+    const form = el.querySelector<HTMLFormElement>('[data-testid="edit-operator-form"]')!;
+    form.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="edit-operator-modal"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="edit-operator-error"]')?.textContent).toContain(
+      'Já existe um usuário com este e-mail.',
+    );
+
+    form.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="edit-operator-modal"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="edit-operator-error"]')?.textContent).toContain(
+      'Não foi possível conectar. Tente novamente.',
+    );
+  });
+
+  it('abre confirmação de remoção e fecha por Voltar ou Escape sem chamar OperatorsService.remove', async () => {
+    const fixture = setup([existingOperator]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="delete-operator-btn"]')!.click();
+    await fixture.whenStable();
+
+    const modal = el.querySelector('[data-testid="delete-operator-modal"]');
+    expect(modal).not.toBeNull();
+    expect(modal?.textContent).toContain('Maria Caixa');
+
+    el.querySelector<HTMLButtonElement>('[data-testid="cancel-delete-operator-btn"]')!.click();
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="delete-operator-modal"]')).toBeNull();
+    expect(removeSpy).not.toHaveBeenCalled();
+
+    el.querySelector<HTMLButtonElement>('[data-testid="delete-operator-btn"]')!.click();
+    await fixture.whenStable();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="delete-operator-modal"]')).toBeNull();
+    expect(removeSpy).not.toHaveBeenCalled();
+  });
+
+  it('confirma remoção de operador, bloqueia duplo clique/Esc durante envio e remove da lista', async () => {
+    const remove$ = new Subject<{ id: string }>();
+    const fixture = setup([existingOperator]);
+    removeSpy.mockReturnValue(remove$.asObservable());
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="delete-operator-btn"]')!.click();
+    await fixture.whenStable();
+
+    const confirmBtn = el.querySelector<HTMLButtonElement>(
+      '[data-testid="confirm-delete-operator-btn"]',
+    )!;
+    confirmBtn.click();
+    await fixture.whenStable();
+
+    expect(removeSpy).toHaveBeenCalledTimes(1);
+    expect(removeSpy).toHaveBeenCalledWith('op-1');
+    expect(confirmBtn.disabled).toBe(true);
+
+    confirmBtn.click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(removeSpy).toHaveBeenCalledTimes(1);
+
+    remove$.next({ id: 'op-1' });
+    remove$.complete();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="delete-operator-modal"]')).toBeNull();
+    expect(el.textContent).toContain('Nenhum operador cadastrado ainda.');
+  });
+
+  it('422 e erro de rede na remoção exibem mensagem clara no modal', async () => {
+    const fixture = setup([existingOperator]);
+    removeSpy
+      .mockReturnValueOnce(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 422,
+              statusText: 'Unprocessable Entity',
+              error: { message: 'Operador possui vendas registradas e não pode ser removido.' },
+            }),
+        ),
+      )
+      .mockReturnValueOnce(
+        throwError(() => new HttpErrorResponse({ status: 0, statusText: 'Unknown Error' })),
+      );
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    el.querySelector<HTMLButtonElement>('[data-testid="delete-operator-btn"]')!.click();
+    await fixture.whenStable();
+
+    const confirmBtn = el.querySelector<HTMLButtonElement>(
+      '[data-testid="confirm-delete-operator-btn"]',
+    )!;
+    confirmBtn.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="delete-operator-modal"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="delete-operator-error"]')?.textContent).toContain(
+      'Operador possui vendas registradas e não pode ser removido.',
+    );
+
+    confirmBtn.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-testid="delete-operator-error"]')?.textContent).toContain(
+      'Não foi possível conectar. Tente novamente.',
+    );
   });
 });
