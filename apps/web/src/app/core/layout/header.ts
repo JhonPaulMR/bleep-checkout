@@ -30,8 +30,10 @@ const ROLE_LABEL: Record<Role, string> = {
   template: `
     @if (user(); as u) {
       <header class="glass-header sticky top-0 z-40">
-        <div class="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-md px-lg py-sm">
-          <div class="flex shrink-0 items-center gap-md">
+        <div
+          class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-sm gap-y-xs px-md py-sm md:min-h-20 md:flex-nowrap md:gap-md md:px-lg"
+        >
+          <div class="flex min-w-0 items-center gap-md">
             <div class="flex items-center gap-sm">
               <span class="text-titulo-secao font-bold tracking-tight text-primaria">Bleep</span>
               <span
@@ -47,13 +49,15 @@ const ROLE_LABEL: Record<Role, string> = {
             </div>
           </div>
 
-          <nav class="flex items-center gap-1 rounded-xl bg-[#f1f3ff]/80 p-1 ring-1 ring-white/70">
+          <nav
+            class="order-3 flex w-full items-center gap-1 overflow-x-auto rounded-xl bg-[#f1f3ff]/80 p-1 ring-1 ring-white/70 md:order-2 md:w-auto"
+          >
             @for (item of menu(); track item.path) {
               <a
                 [routerLink]="item.path"
                 routerLinkActive
                 #rla="routerLinkActive"
-                class="rounded-lg px-md py-sm text-sm transition-all"
+                class="flex-1 whitespace-nowrap rounded-lg px-sm py-xs text-center text-xs transition-all sm:px-md sm:py-sm sm:text-sm md:flex-none"
                 [class.bg-primaria]="rla.isActive"
                 [class.text-superficie]="rla.isActive"
                 [class.font-semibold]="rla.isActive"
@@ -68,23 +72,28 @@ const ROLE_LABEL: Record<Role, string> = {
             }
           </nav>
 
-          <div class="flex shrink-0 items-center gap-md">
-            <div class="flex items-center gap-sm">
+          <div class="flex min-w-0 items-center gap-sm md:order-3 md:gap-md">
+            <div class="flex min-w-0 items-center gap-sm">
               <div
-                class="hidden h-9 w-9 items-center justify-center rounded-full bg-primaria/10 text-sm font-bold text-primaria ring-2 ring-white/80 sm:flex"
+                class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primaria/10 text-sm font-bold text-primaria ring-2 ring-white/80 sm:flex"
                 aria-hidden="true"
               >
                 {{ userInitials() }}
               </div>
-              <div class="flex flex-col justify-center text-right sm:text-left">
-                <span class="text-sm font-semibold leading-snug text-texto">{{ u.name }}</span>
-                <span class="text-xs leading-snug text-texto-suave">{{ roleLabel() }}</span>
+              <div class="flex min-w-0 flex-col justify-center text-right sm:text-left">
+                <span
+                  class="max-w-[130px] truncate text-sm font-semibold leading-snug text-texto sm:max-w-[180px]"
+                  >{{ u.name }}</span
+                >
+                <span class="hidden truncate text-xs leading-snug text-texto-suave sm:block">{{
+                  roleLabel()
+                }}</span>
               </div>
             </div>
             <button
               type="button"
               (click)="logout()"
-              class="cursor-pointer rounded-xl border border-desabilitado/80 bg-white/70 px-md py-xs text-legenda font-semibold text-texto-suave transition-colors hover:border-texto/30 hover:bg-white hover:text-texto"
+              class="shrink-0 cursor-pointer rounded-xl border border-desabilitado/80 bg-white/70 px-sm py-xs text-legenda font-semibold text-texto-suave transition-colors hover:border-texto/30 hover:bg-white hover:text-texto sm:px-md"
             >
               Sair
             </button>

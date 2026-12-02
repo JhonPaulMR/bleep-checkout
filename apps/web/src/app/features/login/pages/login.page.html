@@ -1,5 +1,7 @@
-<div class="flex min-h-screen flex-col justify-between">
-  <main class="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-lg py-xl">
+<div class="flex min-h-screen flex-col justify-between overflow-x-clip">
+  <main
+    class="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-md py-lg sm:px-lg sm:py-xl"
+  >
     <div class="relative flex w-full flex-col items-center justify-center">
       <div
         class="pointer-events-none absolute -top-28 -left-16 -z-10 h-80 w-80 rounded-full bg-[#dbe1ff] opacity-60 blur-3xl"
@@ -8,8 +10,10 @@
         class="pointer-events-none absolute -right-12 -bottom-24 -z-10 h-72 w-72 rounded-full bg-[#dae2fd] opacity-50 blur-3xl"
       ></div>
 
-      <div class="glass-card relative flex w-full max-w-[440px] flex-col overflow-hidden rounded-2xl p-xl">
-        <div class="mb-lg flex items-center justify-between">
+      <div
+        class="glass-card relative flex w-full max-w-[440px] flex-col overflow-hidden rounded-2xl p-lg sm:p-xl"
+      >
+        <div class="mb-lg flex flex-wrap items-center justify-between gap-xs">
           <div class="inline-flex items-center gap-1.5 rounded-full bg-[#e9edff] px-3 py-1 text-[#131b2e]">
             <span class="inline-block h-2 w-2 animate-pulse rounded-full bg-sucesso"></span>
             <span class="text-legenda font-medium">Terminal 01 · Caixa 01</span>
@@ -131,8 +135,10 @@
   </main>
 
   <footer class="glass-panel mt-auto w-full border-x-0 border-b-0">
-    <div class="mx-auto flex max-w-7xl items-center justify-between px-lg py-sm text-texto-suave">
-      <div class="flex items-center gap-md">
+    <div
+      class="mx-auto flex max-w-7xl flex-col items-center gap-xs px-md py-sm text-center text-texto-suave sm:flex-row sm:justify-between sm:px-lg sm:text-left"
+    >
+      <div class="flex flex-wrap items-center justify-center gap-md">
         <span class="text-legenda font-medium">Bleep Checkout · PDV</span>
         <span class="flex items-center gap-1.5 text-legenda font-semibold text-sucesso">
           <span class="inline-block h-2 w-2 rounded-full bg-sucesso"></span>

@@ -1,7 +1,7 @@
 <main class="min-h-screen">
-  <div class="mx-auto flex max-w-7xl flex-col gap-lg px-lg py-xl">
+  <div class="mx-auto flex max-w-7xl flex-col gap-lg px-md py-lg sm:px-lg sm:py-xl">
     <header class="flex flex-col gap-md md:flex-row md:items-center md:justify-between">
-      <div>
+      <div class="min-w-0">
         <h1 class="text-titulo-pagina tracking-tight text-texto">Operadores</h1>
         <p class="mt-xs text-corpo text-texto-suave">
           Cadastre quem opera o caixa. Cada operador entra com o próprio acesso.
@@ -9,14 +9,14 @@
       </div>
 
       <div
-        class="glass-card inline-flex flex-wrap items-center gap-sm self-start rounded-xl px-md py-sm md:self-auto"
+        class="glass-card inline-flex w-full flex-wrap items-center gap-sm self-start rounded-xl px-md py-sm sm:w-auto md:self-auto"
       >
-        <span class="h-2 w-2 rounded-full bg-primaria" aria-hidden="true"></span>
+        <span class="h-2 w-2 shrink-0 rounded-full bg-primaria" aria-hidden="true"></span>
         <span class="text-legenda font-medium text-texto-suave">
           Operadores cadastrados:
           <strong class="tnum font-semibold text-texto">{{ operators().length }}</strong>
         </span>
-        <span class="text-desabilitado" aria-hidden="true">|</span>
+        <span class="hidden text-desabilitado sm:inline" aria-hidden="true">|</span>
         <span class="inline-flex items-center gap-1 text-legenda font-medium text-primaria">
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">lock</span>
           <span>Acesso exclusivo de Gerente</span>
@@ -27,13 +27,13 @@
     <div class="grid grid-cols-1 items-start gap-lg lg:grid-cols-12">
       <section class="glass-card overflow-hidden rounded-2xl lg:col-span-5">
         <div class="h-1.5 w-full bg-gradient-to-r from-primaria via-primaria/70 to-primaria"></div>
-        <div class="flex items-start gap-sm border-b border-desabilitado/40 p-lg">
+        <div class="flex items-start gap-sm border-b border-desabilitado/40 p-md sm:p-lg">
           <div
             class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
           >
             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">badge</span>
           </div>
-          <div>
+          <div class="min-w-0">
             <h2 class="text-titulo-secao text-texto">Cadastrar operador</h2>
             <p class="mt-xs text-legenda text-texto-suave">
               Preencha os dados de acesso para o novo operador de caixa
@@ -43,7 +43,7 @@
 
         <form
           novalidate
-          class="flex flex-col gap-md p-lg"
+          class="flex flex-col gap-md p-md sm:p-lg"
           (submit)="submit(); $event.preventDefault()"
         >
           <div class="flex flex-col gap-xs">
@@ -158,11 +158,11 @@
 
       <section class="glass-panel overflow-hidden rounded-2xl lg:col-span-7">
         <div
-          class="flex items-center justify-between border-b border-desabilitado/40 bg-superficie/40 px-lg py-md"
+          class="flex items-center justify-between gap-sm border-b border-desabilitado/40 bg-superficie/40 px-md py-md sm:px-lg"
         >
           <h2 class="text-titulo-secao text-texto">Operadores cadastrados</h2>
           <span
-            class="tnum inline-flex rounded-full bg-primaria/10 px-sm py-xs text-legenda font-semibold text-primaria"
+            class="tnum inline-flex shrink-0 rounded-full bg-primaria/10 px-sm py-xs text-legenda font-semibold text-primaria"
           >
             {{ operators().length }}
           </span>
@@ -180,18 +180,18 @@
           <ul class="divide-y divide-desabilitado/40">
             @for (operator of operators(); track operator.id) {
               <li
-                class="flex flex-col justify-between gap-sm px-lg py-md transition-colors hover:bg-primaria/5 sm:flex-row sm:items-center"
+                class="flex flex-col justify-between gap-sm px-md py-md transition-colors hover:bg-primaria/5 sm:flex-row sm:items-center sm:px-lg"
               >
-                <div class="flex items-center gap-sm">
+                <div class="flex min-w-0 items-center gap-sm">
                   <span
                     class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primaria/10 text-corpo-sm font-semibold text-primaria"
                     aria-hidden="true"
                   >
                     {{ operator.name.slice(0, 2).toUpperCase() }}
                   </span>
-                  <div class="flex flex-col">
-                    <span class="text-corpo-destaque text-texto">{{ operator.name }}</span>
-                    <span class="font-mono text-legenda text-texto-suave">
+                  <div class="flex min-w-0 flex-col">
+                    <span class="break-words text-corpo-destaque text-texto">{{ operator.name }}</span>
+                    <span class="break-all font-mono text-legenda text-texto-suave sm:break-normal">
                       {{ operator.email }}
                     </span>
                   </div>
@@ -247,9 +247,9 @@
       data-testid="edit-operator-modal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
     >
-      <div class="glass-modal w-full max-w-lg overflow-hidden rounded-2xl">
+      <div class="glass-modal max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl">
         <div
-          class="flex items-start justify-between gap-md border-b border-desabilitado/40 px-lg py-md"
+          class="flex items-start justify-between gap-md border-b border-desabilitado/40 px-md py-sm sm:px-lg sm:py-md"
         >
           <div>
             <h2 id="edit-operator-modal-title" class="text-titulo-secao text-texto">
@@ -274,7 +274,7 @@
         <form
           novalidate
           data-testid="edit-operator-form"
-          class="flex flex-col gap-md p-lg"
+          class="flex flex-col gap-md p-md sm:p-lg"
           (ngSubmit)="submitEdit()"
         >
           <div class="flex flex-col gap-xs">
@@ -360,13 +360,13 @@
             </p>
           }
 
-          <div class="mt-sm flex items-center justify-end gap-sm">
+          <div class="mt-sm flex flex-col-reverse gap-sm sm:flex-row sm:items-center sm:justify-end">
             <button
               type="button"
               data-testid="cancel-edit-operator-modal"
               [disabled]="savingEdit()"
               (click)="closeEditModal()"
-              class="rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+              class="w-full rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               Cancelar
             </button>
@@ -374,7 +374,7 @@
               type="submit"
               data-testid="submit-edit-operator"
               [disabled]="savingEdit()"
-              class="rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave"
+              class="w-full rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave sm:w-auto"
             >
               @if (savingEdit()) {
                 Salvando...
@@ -396,14 +396,14 @@
       data-testid="delete-operator-modal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
     >
-      <div class="glass-modal flex w-full max-w-md flex-col gap-md rounded-2xl p-lg">
+      <div class="glass-modal flex max-h-[90vh] w-full max-w-md flex-col gap-md overflow-y-auto rounded-2xl p-md sm:p-lg">
         <div class="flex items-start gap-sm border-b border-desabilitado/40 pb-md">
           <div
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-perigo/10 text-perigo"
           >
             <span class="material-symbols-outlined" aria-hidden="true">delete</span>
           </div>
-          <div>
+          <div class="min-w-0">
             <h2 id="delete-operator-modal-title" class="text-titulo-secao text-texto">
               Remover operador?
             </h2>
@@ -420,13 +420,13 @@
           </p>
         }
 
-        <div class="flex flex-wrap items-center justify-end gap-sm pt-xs">
+        <div class="flex flex-col-reverse gap-sm pt-xs sm:flex-row sm:items-center sm:justify-end">
           <button
             type="button"
             data-testid="cancel-delete-operator-btn"
             [disabled]="deleting()"
             (click)="closeDeleteConfirm()"
-            class="rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+            class="w-full rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             Voltar
           </button>
@@ -435,7 +435,7 @@
             data-testid="confirm-delete-operator-btn"
             [disabled]="deleting()"
             (click)="confirmDelete()"
-            class="rounded-xl bg-perigo px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-perigo/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave"
+            class="w-full rounded-xl bg-perigo px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-perigo/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave sm:w-auto"
           >
             @if (deleting()) {
               Removendo...

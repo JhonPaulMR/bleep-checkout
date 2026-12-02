@@ -1,8 +1,8 @@
-<main class="min-h-screen px-md py-lg lg:px-lg">
+<main class="min-h-screen px-sm py-md sm:px-md sm:py-lg lg:px-lg">
   <div class="mx-auto flex max-w-7xl flex-col gap-lg">
     @if (loadingSale()) {
       <section
-        class="glass-panel flex flex-col items-center justify-center gap-md rounded-2xl p-xl text-center"
+        class="glass-panel flex flex-col items-center justify-center gap-md rounded-2xl p-md text-center sm:p-xl"
       >
         <div
           class="flex h-12 w-12 items-center justify-center rounded-2xl bg-primaria/10 text-primaria"
@@ -15,7 +15,7 @@
       </section>
     } @else if (loadSaleError(); as message) {
       <section
-        class="glass-card flex flex-col items-center gap-md rounded-2xl border border-perigo/30 p-xl text-center"
+        class="glass-card flex flex-col items-center gap-md rounded-2xl border border-perigo/30 p-md text-center sm:p-xl"
       >
         <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-perigo/10 text-perigo">
           <span class="material-symbols-outlined text-[28px]" aria-hidden="true">error</span>
@@ -46,9 +46,9 @@
       </section>
     } @else if (!sale()) {
       <header
-        class="glass-panel flex flex-wrap items-center justify-between gap-md rounded-2xl px-lg py-md"
+        class="glass-panel flex flex-wrap items-center justify-between gap-md rounded-2xl px-md py-sm sm:px-lg sm:py-md"
       >
-        <div class="flex items-center gap-md">
+        <div class="flex min-w-0 items-center gap-md">
           <div
             class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
           >
@@ -56,8 +56,8 @@
               point_of_sale
             </span>
           </div>
-          <div class="flex flex-col">
-            <h1 class="text-corpo-destaque text-texto">
+          <div class="flex min-w-0 flex-col">
+            <h1 class="min-w-0 break-words text-corpo-destaque text-texto">
               Terminal 01 · Operador: {{ operatorName() }}
             </h1>
             <p class="text-legenda text-texto-suave">Sessão em andamento</p>
@@ -75,8 +75,8 @@
       </header>
 
       <div class="grid grid-cols-1 items-start gap-lg lg:grid-cols-12">
-        <div class="flex flex-col gap-lg lg:col-span-8">
-          <section class="glass-panel flex flex-col gap-md rounded-2xl p-lg">
+        <div class="flex min-w-0 flex-col gap-lg lg:col-span-8">
+          <section class="glass-panel flex min-w-0 flex-col gap-md rounded-2xl p-md sm:p-lg">
             <div class="flex items-center justify-between">
               <span
                 class="flex items-center gap-xs text-legenda font-bold tracking-wider text-texto-suave uppercase"
@@ -88,8 +88,8 @@
               </span>
             </div>
 
-            <div class="flex flex-col items-stretch gap-md sm:flex-row sm:items-end">
-              <div class="flex flex-col gap-xs sm:w-44">
+            <div class="grid grid-cols-1 gap-md md:grid-cols-12 md:items-end xl:flex xl:flex-row xl:items-end">
+              <div class="flex flex-col gap-xs md:col-span-4 xl:w-44 xl:shrink-0">
                 <div class="flex items-center justify-between gap-sm">
                   <label for="quantityInput" class="text-legenda font-semibold text-texto-suave">
                     Nº de unidades
@@ -140,7 +140,7 @@
                 </div>
               </div>
 
-              <div class="flex min-w-0 flex-1 flex-col gap-xs">
+              <div class="flex min-w-0 flex-col gap-xs md:col-span-8 xl:flex-1">
                 <div class="flex items-center justify-between gap-sm">
                   <label for="barcodeInput" class="text-legenda font-semibold text-texto-suave">
                     Código de barras (EAN-13)
@@ -179,11 +179,13 @@
                 </div>
               </div>
 
-              <div class="flex items-center gap-sm">
+              <div
+                class="grid grid-cols-1 gap-sm sm:grid-cols-2 md:col-span-12 xl:flex xl:w-auto xl:shrink-0"
+              >
                 <button
                   type="button"
                   data-testid="add-by-barcode"
-                  class="inline-flex h-12 shrink-0 items-center justify-center gap-xs rounded-xl bg-primaria px-lg text-corpo-destaque text-superficie shadow-md shadow-primaria/20 transition-all hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
+                  class="inline-flex h-12 w-full shrink-0 items-center justify-center gap-xs rounded-xl bg-primaria px-lg text-corpo-destaque text-superficie shadow-md shadow-primaria/20 transition-all hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none xl:w-auto"
                   [disabled]="lookingUpBarcode() || creatingSale()"
                   (click)="addByBarcode()"
                 >
@@ -197,7 +199,7 @@
                 <button
                   type="button"
                   data-testid="open-search-modal"
-                  class="inline-flex h-12 shrink-0 items-center justify-center gap-xs rounded-xl border border-desabilitado/80 bg-superficie/80 px-md text-corpo-destaque text-texto transition-all hover:border-primaria/40 hover:bg-superficie hover:text-primaria active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado"
+                  class="inline-flex h-12 w-full shrink-0 items-center justify-center gap-xs rounded-xl border border-desabilitado/80 bg-superficie/80 px-md text-corpo-destaque text-texto transition-all hover:border-primaria/40 hover:bg-superficie hover:text-primaria active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado xl:w-auto"
                   [disabled]="creatingSale()"
                   (click)="openSearchModal()"
                 >
@@ -242,9 +244,9 @@
             </div>
           </section>
 
-          <section class="glass-panel flex flex-col overflow-hidden rounded-2xl">
+          <section class="glass-panel flex min-w-0 flex-col overflow-hidden rounded-2xl">
             <div
-              class="flex flex-wrap items-center justify-between gap-sm border-b border-desabilitado/40 px-lg py-md"
+              class="flex flex-wrap items-center justify-between gap-sm border-b border-desabilitado/40 px-md py-sm sm:px-lg sm:py-md"
             >
               <div class="flex items-center gap-sm">
                 <span class="material-symbols-outlined text-[20px] text-primaria" aria-hidden="true">
@@ -289,9 +291,9 @@
                 </p>
               </div>
             } @else {
-              <div class="overflow-x-auto">
-                <table class="w-full border-collapse text-left">
-                  <thead>
+              <div class="min-w-0 overflow-x-auto">
+                <table class="block w-full border-collapse text-left md:table">
+                  <thead class="hidden md:table-header-group">
                     <tr
                       class="border-b border-desabilitado/50 bg-superficie/60 text-legenda font-semibold tracking-wider text-texto-suave uppercase"
                     >
@@ -304,19 +306,34 @@
                       <th class="px-md py-sm text-center">Ações</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-desabilitado/35">
+                  <tbody class="block divide-y divide-desabilitado/35 md:table-row-group">
                     @for (item of cart(); track item.product.id; let i = $index) {
-                      <tr class="text-corpo text-texto transition-colors hover:bg-superficie/75">
-                        <td class="tnum px-md py-sm text-center text-legenda text-texto-suave">
-                          {{ formatRowIndex(i) }}
+                      <tr
+                        class="flex flex-col gap-xs p-md text-corpo text-texto transition-colors hover:bg-superficie/75 md:table-row md:p-0"
+                      >
+                        <td
+                          class="tnum flex items-center justify-between gap-sm text-legenda text-texto-suave md:table-cell md:px-md md:py-sm md:text-center"
+                        >
+                          <span class="font-semibold md:hidden">Item</span>
+                          <span>{{ formatRowIndex(i) }}</span>
                         </td>
-                        <td class="tnum px-sm py-sm text-legenda tracking-wide text-texto-suave">
-                          {{ item.product.barcode }}
+                        <td
+                          class="tnum flex items-center justify-between gap-sm text-legenda tracking-wide text-texto-suave md:table-cell md:px-sm md:py-sm"
+                        >
+                          <span class="font-semibold md:hidden">Código EAN</span>
+                          <span>{{ item.product.barcode }}</span>
                         </td>
-                        <td class="px-md py-sm text-corpo-destaque text-texto">
+                        <td
+                          class="order-first text-corpo-destaque text-texto md:order-none md:table-cell md:px-md md:py-sm"
+                        >
                           {{ item.product.name }}
                         </td>
-                        <td class="px-sm py-sm text-center">
+                        <td
+                          class="flex items-center justify-between gap-sm md:table-cell md:px-sm md:py-sm md:text-center"
+                        >
+                          <span class="text-legenda font-semibold text-texto-suave md:hidden">
+                            Qtd
+                          </span>
                           <div
                             class="inline-flex items-center gap-xs rounded-xl border border-desabilitado/50 bg-superficie/80 p-0.5"
                           >
@@ -345,13 +362,23 @@
                             </button>
                           </div>
                         </td>
-                        <td class="tnum px-md py-sm text-right text-legenda text-texto-suave">
-                          {{ formatCents(item.product.priceCents) }}
+                        <td
+                          class="tnum flex items-center justify-between gap-sm text-legenda text-texto-suave md:table-cell md:px-md md:py-sm md:text-right"
+                        >
+                          <span class="font-semibold md:hidden">Preço unit.</span>
+                          <span>{{ formatCents(item.product.priceCents) }}</span>
                         </td>
-                        <td class="tnum px-md py-sm text-right text-corpo-destaque text-texto">
-                          {{ formatCents(item.product.priceCents * item.quantity) }}
+                        <td
+                          class="tnum flex items-center justify-between gap-sm text-corpo-destaque text-texto md:table-cell md:px-md md:py-sm md:text-right"
+                        >
+                          <span class="text-legenda font-semibold text-texto-suave md:hidden">
+                            Subtotal
+                          </span>
+                          <span>{{ formatCents(item.product.priceCents * item.quantity) }}</span>
                         </td>
-                        <td class="px-md py-sm text-center">
+                        <td
+                          class="flex items-center justify-end gap-sm pt-xs md:table-cell md:px-md md:py-sm md:pt-sm md:text-center"
+                        >
                           <button
                             type="button"
                             [attr.data-testid]="'remove-item-' + item.product.id"
@@ -372,7 +399,7 @@
               </div>
 
               <div
-                class="flex flex-wrap items-center justify-between gap-sm border-t border-desabilitado/40 bg-superficie/50 px-lg py-sm text-legenda text-texto-suave"
+                class="flex flex-wrap items-center justify-between gap-sm border-t border-desabilitado/40 bg-superficie/50 px-md py-sm text-legenda text-texto-suave sm:px-lg"
               >
                 <span class="tnum font-medium text-texto">
                   {{ cartItemCount() }} unidades · Total calculado pelo servidor
@@ -388,7 +415,7 @@
           </section>
 
           <div
-            class="glass-panel flex flex-wrap items-center justify-between gap-sm rounded-xl px-md py-sm text-legenda text-texto-suave"
+            class="glass-panel hidden flex-wrap items-center justify-between gap-sm rounded-xl px-md py-sm text-legenda text-texto-suave md:flex"
           >
             <div class="flex flex-wrap items-center gap-md">
               <span class="inline-flex items-center gap-xs">
@@ -439,10 +466,10 @@
           </div>
         </div>
 
-        <aside class="flex flex-col gap-lg lg:col-span-4">
+        <aside class="flex min-w-0 flex-col gap-lg lg:col-span-4">
           <section
             data-testid="customer-card"
-            class="glass-card flex flex-col gap-md rounded-2xl p-lg"
+            class="glass-card flex flex-col gap-md rounded-2xl p-md sm:p-lg"
           >
             <div
               class="flex items-center justify-between gap-sm border-b border-desabilitado/40 pb-sm"
@@ -554,7 +581,7 @@
             }
           </section>
 
-          <section class="glass-card flex flex-col gap-md rounded-2xl p-lg">
+          <section class="glass-card flex flex-col gap-md rounded-2xl p-md sm:p-lg">
             <div
               class="flex items-center justify-between border-b border-desabilitado/40 pb-sm"
             >
@@ -636,7 +663,7 @@
       </div>
     } @else if (sale(); as currentSale) {
       <div
-        class="glass-panel flex flex-wrap items-center justify-between gap-sm rounded-2xl px-lg py-sm"
+        class="glass-panel flex flex-wrap items-center justify-between gap-sm rounded-2xl px-md py-sm sm:px-lg"
       >
         <div class="flex flex-wrap items-center gap-sm text-legenda">
           <span
@@ -718,7 +745,7 @@
         <h1 class="text-legenda font-semibold text-texto-suave">Caixa · Terminal 01</h1>
       </div>
 
-      <section class="glass-panel flex flex-col gap-lg rounded-2xl p-lg">
+      <section class="glass-panel flex flex-col gap-lg rounded-2xl p-md sm:p-lg">
         <div
           class="flex flex-wrap items-center justify-between gap-md border-b border-desabilitado/40 pb-md"
         >
@@ -825,7 +852,7 @@
           </div>
 
           <div
-            class="flex flex-col rounded-xl border border-primaria/15 bg-primaria/5 px-lg py-sm sm:items-end"
+            class="flex w-full flex-col rounded-xl border border-primaria/15 bg-primaria/5 px-md py-sm sm:w-auto sm:items-end sm:px-lg"
           >
             <span class="text-legenda font-bold tracking-wider text-texto-suave uppercase">
               TOTAL A PAGAR
@@ -841,7 +868,7 @@
             class="glass-card mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-sucesso/25"
           >
             <div class="h-2 w-full bg-sucesso" aria-hidden="true"></div>
-            <div class="flex flex-col gap-lg p-lg sm:p-xl">
+            <div class="flex flex-col gap-lg p-md sm:p-xl">
               <div class="flex flex-col items-center gap-sm text-center">
                 <div
                   class="flex h-16 w-16 items-center justify-center rounded-full bg-sucesso/10 text-sucesso shadow-inner"
@@ -855,7 +882,7 @@
                 @if (completedPaymentMethodLabel(); as paymentLabel) {
                   <p
                     data-testid="completed-payment-method"
-                    class="inline-flex items-center gap-xs rounded-full border border-sucesso/20 bg-sucesso/10 px-md py-xs text-corpo text-texto"
+                    class="inline-flex flex-wrap items-center justify-center gap-xs rounded-full border border-sucesso/20 bg-sucesso/10 px-md py-xs text-center text-corpo text-texto"
                   >
                     <span>Forma de pagamento confirmada:</span>
                     <strong class="text-corpo-destaque text-sucesso">{{ paymentLabel }}</strong>
@@ -953,7 +980,7 @@
             class="glass-modal mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-alerta/30"
           >
             <div class="h-2 w-full bg-alerta" aria-hidden="true"></div>
-            <div class="flex flex-col items-center gap-lg p-lg text-center sm:p-xl">
+            <div class="flex flex-col items-center gap-lg p-md text-center sm:p-xl">
               @if (isPixPending()) {
                 <div
                   class="inline-flex items-center gap-sm rounded-full border border-alerta/30 bg-alerta/10 px-md py-xs text-legenda font-bold tracking-wide text-alerta uppercase"
@@ -985,7 +1012,7 @@
                       <img
                         [src]="'data:image/png;base64,' + payment.qrCodeBase64"
                         alt="QR Code PIX"
-                        class="h-60 w-60 rounded-xl bg-superficie p-xs"
+                        class="h-52 w-52 max-w-full rounded-xl bg-superficie p-xs sm:h-60 sm:w-60"
                       />
                       <div
                         class="flex w-full items-center justify-between border-t border-desabilitado/40 pt-sm text-legenda text-texto-suave"
@@ -1061,13 +1088,13 @@
               }
 
               <div
-                class="flex w-full flex-wrap items-center justify-center gap-sm border-t border-desabilitado/40 pt-md"
+                class="flex w-full flex-col items-stretch justify-center gap-sm border-t border-desabilitado/40 pt-md sm:flex-row sm:flex-wrap sm:items-center"
               >
                 @if (isPixPending()) {
                   <button
                     type="button"
                     data-testid="reopen-sale-btn"
-                    class="inline-flex items-center gap-xs rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-md shadow-primaria/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
+                    class="inline-flex w-full items-center justify-center gap-xs rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-md shadow-primaria/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none sm:w-auto"
                     [disabled]="submittingPayment() || cancelingSale() || reopeningSale()"
                     (click)="openReopenConfirm()"
                   >
@@ -1081,7 +1108,7 @@
                 <button
                   type="button"
                   data-testid="new-sale"
-                  class="inline-flex items-center gap-xs rounded-xl border border-primaria/40 bg-superficie/80 px-lg py-sm text-corpo-destaque text-primaria transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado"
+                  class="inline-flex w-full items-center justify-center gap-xs rounded-xl border border-primaria/40 bg-superficie/80 px-lg py-sm text-corpo-destaque text-primaria transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado sm:w-auto"
                   [disabled]="cancelingSale() || reopeningSale()"
                   (click)="startNewSale()"
                 >
@@ -1094,7 +1121,7 @@
                 <button
                   type="button"
                   data-testid="cancel-sale-btn"
-                  class="inline-flex items-center gap-xs rounded-xl border border-perigo/30 bg-perigo/10 px-lg py-sm text-corpo-destaque text-perigo transition-colors hover:bg-perigo/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:text-desabilitado"
+                  class="inline-flex w-full items-center justify-center gap-xs rounded-xl border border-perigo/30 bg-perigo/10 px-lg py-sm text-corpo-destaque text-perigo transition-colors hover:bg-perigo/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:text-desabilitado sm:w-auto"
                   [disabled]="submittingPayment() || cancelingSale() || reopeningSale()"
                   (click)="openCancelSaleConfirm()"
                 >
@@ -1353,7 +1380,7 @@
           }
 
           @if (selectedMethod() === 'CARD') {
-            <div class="glass-card flex flex-col gap-md rounded-2xl p-lg">
+            <div class="glass-card flex flex-col gap-md rounded-2xl p-md sm:p-lg">
               @if (brickLoading()) {
                 <p class="text-corpo text-texto-suave">Carregando formulário de cartão...</p>
               }
@@ -1361,14 +1388,14 @@
                 <p class="text-corpo text-texto-suave">Processando pagamento...</p>
               }
               <div
-                class="rounded-xl border border-desabilitado/40 bg-superficie p-md"
+                class="overflow-x-auto rounded-xl border border-desabilitado/40 bg-superficie p-sm sm:p-md"
               >
                 <div id="card-payment-brick-container"></div>
               </div>
             </div>
           } @else if (selectedMethod() === 'PIX') {
             <div
-              class="glass-card flex flex-col items-center gap-md rounded-2xl p-lg text-center"
+              class="glass-card flex flex-col items-center gap-md rounded-2xl p-md text-center sm:p-lg"
             >
               <div
                 class="flex h-16 w-16 items-center justify-center rounded-2xl bg-primaria/10 text-primaria"
@@ -1384,11 +1411,11 @@
                 </strong>
                 .
               </p>
-              <div>
+              <div class="w-full sm:w-auto">
                 <button
                   type="button"
                   data-testid="generate-pix"
-                  class="inline-flex items-center gap-xs rounded-xl bg-primaria px-xl py-md text-corpo-destaque text-superficie shadow-md shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
+                  class="inline-flex w-full items-center justify-center gap-xs rounded-xl bg-primaria px-xl py-md text-corpo-destaque text-superficie shadow-md shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none sm:w-auto"
                   [disabled]="submittingPayment()"
                   (click)="generatePix()"
                 >
@@ -1406,7 +1433,7 @@
           } @else if (selectedExternalMethod()) {
             <div
               data-testid="external-payment-panel"
-              class="glass-card flex flex-col gap-md rounded-2xl p-lg"
+              class="glass-card flex flex-col gap-md rounded-2xl p-md sm:p-lg"
             >
               <div class="flex items-start gap-sm">
                 <div
@@ -1436,11 +1463,11 @@
                 <span>Sem a sua confirmação explícita, a venda não é finalizada.</span>
               </div>
 
-              <div class="flex flex-wrap gap-sm pt-xs">
+              <div class="flex flex-col gap-sm pt-xs sm:flex-row sm:flex-wrap">
                 <button
                   type="button"
                   data-testid="external-approve-btn"
-                  class="inline-flex items-center gap-xs rounded-xl bg-sucesso px-lg py-sm text-corpo-destaque text-superficie shadow-md shadow-sucesso/20 transition-all hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sucesso disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
+                  class="inline-flex w-full items-center justify-center gap-xs rounded-xl bg-sucesso px-lg py-sm text-corpo-destaque text-superficie shadow-md shadow-sucesso/20 transition-all hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sucesso disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none sm:w-auto"
                   [disabled]="submittingPayment()"
                   (click)="submitExternalPayment(true)"
                 >
@@ -1457,7 +1484,7 @@
                 <button
                   type="button"
                   data-testid="external-decline-btn"
-                  class="inline-flex items-center gap-xs rounded-xl border-2 border-perigo bg-perigo/5 px-lg py-sm text-corpo-destaque text-perigo transition-all hover:bg-perigo/15 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:bg-desabilitado/20 disabled:text-texto-suave"
+                  class="inline-flex w-full items-center justify-center gap-xs rounded-xl border-2 border-perigo bg-perigo/5 px-lg py-sm text-corpo-destaque text-perigo transition-all hover:bg-perigo/15 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:bg-desabilitado/20 disabled:text-texto-suave sm:w-auto"
                   [disabled]="submittingPayment()"
                   (click)="submitExternalPayment(false)"
                 >
@@ -1474,9 +1501,9 @@
             </div>
           } @else {
             @if (activeSaleCustomer(); as customer) {
-              <div class="glass-card flex flex-col gap-md rounded-2xl p-lg">
+              <div class="glass-card flex flex-col gap-md rounded-2xl p-md sm:p-lg">
                 <div class="flex flex-wrap items-center justify-between gap-sm">
-                  <div class="flex items-center gap-sm">
+                  <div class="flex min-w-0 items-center gap-sm">
                     <div
                       class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
                     >
@@ -1484,14 +1511,14 @@
                         account_balance_wallet
                       </span>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                       <p class="text-corpo-destaque text-texto">{{ customer.name }}</p>
                       <p class="tnum text-legenda text-texto-suave">
                         CPF: {{ formatCpf(customer.cpf) }}
                       </p>
                     </div>
                   </div>
-                  <div class="text-right">
+                  <div class="text-left sm:text-right">
                     <p class="text-legenda text-texto-suave">Saldo atual</p>
                     <p class="tnum text-titulo-secao font-bold text-texto">
                       {{ formatCents(customer.balanceCents) }}
@@ -1521,7 +1548,7 @@
                     <button
                       type="button"
                       data-testid="confirm-customer-credit"
-                      class="inline-flex items-center gap-xs rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie disabled:bg-desabilitado disabled:text-texto-suave"
+                      class="inline-flex w-full items-center justify-center gap-xs rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie disabled:bg-desabilitado disabled:text-texto-suave sm:w-auto"
                       disabled
                     >
                       Debitar {{ formatCents(currentSale.totalCents) }} do crédito
@@ -1551,7 +1578,7 @@
                     <button
                       type="button"
                       data-testid="confirm-customer-credit"
-                      class="inline-flex items-center gap-xs rounded-xl bg-primaria px-lg py-md text-corpo-destaque text-superficie shadow-md shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
+                      class="inline-flex w-full items-center justify-center gap-xs rounded-xl bg-primaria px-lg py-md text-corpo-destaque text-superficie shadow-md shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none sm:w-auto"
                       [disabled]="submittingPayment()"
                       (click)="submitCustomerCreditPayment()"
                     >
@@ -1583,7 +1610,7 @@
             <button
               type="button"
               data-testid="cancel-sale-btn"
-              class="inline-flex items-center gap-xs rounded-xl border border-perigo/30 bg-perigo/10 px-lg py-sm text-corpo-destaque text-perigo transition-colors hover:bg-perigo/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:text-desabilitado"
+              class="inline-flex w-full items-center justify-center gap-xs rounded-xl border border-perigo/30 bg-perigo/10 px-lg py-sm text-corpo-destaque text-perigo transition-colors hover:bg-perigo/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:text-desabilitado sm:w-auto"
               [disabled]="submittingPayment() || cancelingSale()"
               (click)="openCancelSaleConfirm()"
             >
@@ -1596,7 +1623,7 @@
             class="glass-card mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-perigo/25"
           >
             <div class="h-2 w-full bg-perigo" aria-hidden="true"></div>
-            <div class="flex flex-col items-center gap-md p-lg text-center sm:p-xl">
+            <div class="flex flex-col items-center gap-md p-md text-center sm:p-xl">
               <div
                 class="flex h-16 w-16 items-center justify-center rounded-full bg-perigo/10 text-perigo shadow-inner"
               >
@@ -1635,18 +1662,18 @@
       class="fixed inset-0 z-50 flex items-center justify-center bg-texto/35 p-md backdrop-blur-md"
     >
       <div
-        class="glass-modal flex max-h-[90vh] w-full max-w-xl flex-col gap-md overflow-y-auto rounded-2xl p-lg"
+        class="glass-modal flex max-h-[90vh] w-full max-w-xl flex-col gap-md overflow-y-auto rounded-2xl p-md sm:p-lg"
       >
         <div
           class="flex items-start justify-between gap-md border-b border-desabilitado/40 pb-md"
         >
-          <div class="flex items-start gap-sm">
+          <div class="flex min-w-0 items-start gap-sm">
             <div
               class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
             >
               <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
             </div>
-            <div>
+            <div class="min-w-0">
               <h2 id="search-product-modal-title" class="text-titulo-secao text-texto">
                 Buscar produto por nome
               </h2>
@@ -1658,7 +1685,7 @@
 
           <div class="flex shrink-0 items-center gap-sm">
             <span
-              class="whitespace-nowrap shrink-0 rounded-lg border border-desabilitado/60 bg-superficie/70 px-sm py-xs text-legenda text-texto-suave"
+              class="hidden shrink-0 whitespace-nowrap rounded-lg border border-desabilitado/60 bg-superficie/70 px-sm py-xs text-legenda text-texto-suave sm:inline-flex"
             >
               Esc para fechar
             </span>
@@ -1674,7 +1701,7 @@
           </div>
         </div>
 
-        <div class="flex flex-col flex-wrap gap-sm sm:flex-row sm:items-center">
+        <div class="flex flex-col items-stretch gap-sm sm:flex-row sm:flex-wrap sm:items-center">
           <input
             type="text"
             name="searchTerm"
@@ -1686,7 +1713,7 @@
             (ngModelChange)="searchTerm.set($event)"
             (keydown.enter)="runProductSearch()"
           />
-          <div class="flex shrink-0 items-center gap-xs">
+          <div class="flex shrink-0 items-center justify-between gap-xs sm:justify-start">
             <span class="text-legenda font-medium text-texto-suave">Unidades</span>
             <div
               class="glass-input inline-flex w-fit items-center rounded-xl p-0.5"
@@ -1726,7 +1753,7 @@
           <button
             type="button"
             data-testid="run-product-search"
-            class="shrink-0 rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado"
+            class="w-full shrink-0 rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado sm:w-auto"
             [disabled]="searchingProducts()"
             (click)="runProductSearch()"
           >
@@ -1782,17 +1809,17 @@
             <ul class="flex flex-col gap-sm">
               @for (product of searchResults(); track product.id) {
                 <li
-                  class="glass-panel flex flex-wrap items-center justify-between gap-md rounded-xl p-md transition-colors hover:bg-superficie"
+                  class="glass-panel flex flex-col items-stretch gap-sm rounded-xl p-md transition-colors hover:bg-superficie sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div class="flex flex-col gap-xs">
+                  <div class="flex min-w-0 flex-col gap-xs">
                     <span class="text-corpo-destaque text-texto">{{ product.name }}</span>
                     <span class="tnum text-legenda text-texto-suave">
                       EAN-13: {{ product.barcode }}
                     </span>
                   </div>
 
-                  <div class="flex items-center gap-md">
-                    <div class="flex flex-col items-end">
+                  <div class="flex flex-col items-stretch gap-sm sm:flex-row sm:items-center sm:gap-md">
+                    <div class="flex flex-col items-start sm:items-end">
                       <span class="tnum text-corpo-destaque text-texto">
                         {{ formatCents(product.priceCents) }}
                       </span>
@@ -1804,7 +1831,7 @@
                     <button
                       type="button"
                       [attr.data-testid]="'select-search-product-' + product.id"
-                      class="rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+                      class="inline-flex w-full items-center justify-center rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria sm:w-auto"
                       (click)="selectSearchedProduct(product)"
                     >
                       Adicionar {{ effectivePreviewQuantity() }} un.
@@ -1830,12 +1857,12 @@
       (keydown.escape)="closeCustomerModal()"
     >
       <div
-        class="glass-modal flex max-h-[90vh] w-full max-w-xl flex-col gap-md overflow-y-auto rounded-2xl p-lg"
+        class="glass-modal flex max-h-[90vh] w-full max-w-xl flex-col gap-md overflow-y-auto rounded-2xl p-md sm:p-lg"
       >
         <div
           class="flex items-start justify-between gap-md border-b border-desabilitado/40 pb-md"
         >
-          <div class="flex items-start gap-sm">
+          <div class="flex min-w-0 items-start gap-sm">
             <div
               class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
             >
@@ -1843,7 +1870,7 @@
                 person_search
               </span>
             </div>
-            <div>
+            <div class="min-w-0">
               <h2 id="customer-modal-title" class="text-titulo-secao text-texto">
                 Identificar cliente na venda
               </h2>
@@ -1855,7 +1882,7 @@
 
           <div class="flex shrink-0 items-center gap-sm">
             <span
-              class="whitespace-nowrap shrink-0 rounded-lg border border-desabilitado/60 bg-superficie/70 px-sm py-xs text-legenda text-texto-suave"
+              class="hidden shrink-0 whitespace-nowrap rounded-lg border border-desabilitado/60 bg-superficie/70 px-sm py-xs text-legenda text-texto-suave sm:inline-flex"
             >
               Esc para fechar
             </span>
@@ -1946,7 +1973,7 @@
           <button
             type="button"
             data-testid="cancel-customer-modal"
-            class="rounded-xl border border-desabilitado/80 bg-superficie/80 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+            class="w-full rounded-xl border border-desabilitado/80 bg-superficie/80 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria sm:w-auto"
             (click)="closeCustomerModal()"
           >
             Cancelar
@@ -1966,7 +1993,9 @@
       (click)="onCancelModalBackdropClick($event)"
       (keydown.escape)="closeCancelConfirm()"
     >
-      <div class="glass-modal flex w-full max-w-md flex-col gap-md rounded-2xl p-lg">
+      <div
+        class="glass-modal flex max-h-[90vh] w-full max-w-md flex-col gap-md overflow-y-auto rounded-2xl p-md sm:p-lg"
+      >
         <div class="flex items-start gap-sm border-b border-desabilitado/40 pb-md">
           <div
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-perigo/10 text-perigo"
@@ -2001,11 +2030,11 @@
           </p>
         }
 
-        <div class="flex flex-wrap justify-end gap-sm pt-xs">
+        <div class="flex flex-col-reverse gap-sm pt-xs sm:flex-row sm:flex-wrap sm:justify-end">
           <button
             type="button"
             data-testid="dismiss-cancel-btn"
-            class="rounded-xl border border-desabilitado/80 bg-superficie/80 px-md py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
+            class="w-full rounded-xl border border-desabilitado/80 bg-superficie/80 px-md py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado sm:w-auto"
             [disabled]="cancelingSale()"
             (click)="closeCancelConfirm()"
           >
@@ -2014,7 +2043,7 @@
           <button
             type="button"
             data-testid="confirm-cancel-btn"
-            class="rounded-xl bg-perigo px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-perigo/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
+            class="w-full rounded-xl bg-perigo px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-perigo/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none sm:w-auto"
             [disabled]="cancelingSale()"
             (click)="confirmCancel()"
           >
@@ -2039,7 +2068,9 @@
       (click)="onReopenModalBackdropClick($event)"
       (keydown.escape)="closeReopenConfirm()"
     >
-      <div class="glass-modal flex w-full max-w-md flex-col gap-md rounded-2xl p-lg">
+      <div
+        class="glass-modal flex max-h-[90vh] w-full max-w-md flex-col gap-md overflow-y-auto rounded-2xl p-md sm:p-lg"
+      >
         <div class="flex items-start gap-sm border-b border-desabilitado/40 pb-md">
           <div
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
@@ -2067,11 +2098,11 @@
           </p>
         }
 
-        <div class="flex flex-wrap justify-end gap-sm pt-xs">
+        <div class="flex flex-col-reverse gap-sm pt-xs sm:flex-row sm:flex-wrap sm:justify-end">
           <button
             type="button"
             data-testid="dismiss-reopen-btn"
-            class="rounded-xl border border-desabilitado/80 bg-superficie/80 px-md py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
+            class="w-full rounded-xl border border-desabilitado/80 bg-superficie/80 px-md py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado sm:w-auto"
             [disabled]="reopeningSale()"
             (click)="closeReopenConfirm()"
           >
@@ -2080,7 +2111,7 @@
           <button
             type="button"
             data-testid="confirm-reopen-btn"
-            class="rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
+            class="w-full rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none sm:w-auto"
             [disabled]="reopeningSale()"
             (click)="confirmReopen()"
           >
