@@ -71,6 +71,9 @@
 @layer base {
   :root,
   html {
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-x: clip;
     color-scheme: light;
     font-family: var(--font-sans);
   }
@@ -78,6 +81,8 @@
   body {
     margin: 0;
     min-height: 100vh;
+    overflow-x: hidden;
+    overflow-x: clip;
     background-color: #f9f9ff;
     background-image:
       radial-gradient(at 10% 20%, rgba(37, 99, 235, 0.12) 0px, transparent 50%),

@@ -1,7 +1,7 @@
 <main class="min-h-screen">
-  <div class="mx-auto max-w-7xl px-lg py-xl">
+  <div class="mx-auto max-w-7xl px-md py-lg sm:px-lg sm:py-xl">
     <header class="mb-lg flex flex-col gap-md sm:flex-row sm:items-center sm:justify-between">
-      <div>
+      <div class="min-w-0">
         <h1 class="text-titulo-pagina tracking-tight text-texto">Produtos</h1>
         <p class="mt-xs text-corpo text-texto-suave">
           Cadastre produtos com nome, código de barras e preço para vendê-los no caixa
@@ -12,7 +12,7 @@
         type="button"
         data-testid="open-new-product-modal"
         (click)="openModal()"
-        class="inline-flex items-center justify-center gap-xs rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+        class="inline-flex w-full items-center justify-center gap-xs rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria sm:w-auto"
       >
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
         <span>Novo Produto</span>
@@ -20,8 +20,8 @@
     </header>
 
     <section aria-label="Resumo do catálogo" class="mb-lg grid grid-cols-1 gap-md sm:grid-cols-2">
-      <div class="glass-card flex items-center justify-between rounded-2xl p-lg">
-        <div>
+      <div class="glass-card flex items-center justify-between gap-sm rounded-2xl p-md sm:p-lg">
+        <div class="min-w-0">
           <p class="text-legenda font-semibold uppercase tracking-wider text-texto-suave">
             Produtos ativos
           </p>
@@ -30,14 +30,14 @@
           </p>
         </div>
         <div
-          class="flex h-12 w-12 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
+          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
         >
           <span class="material-symbols-outlined text-[26px]" aria-hidden="true">inventory_2</span>
         </div>
       </div>
 
-      <div class="glass-card flex items-center justify-between rounded-2xl p-lg">
-        <div>
+      <div class="glass-card flex items-center justify-between gap-sm rounded-2xl p-md sm:p-lg">
+        <div class="min-w-0">
           <p class="text-legenda font-semibold uppercase tracking-wider text-texto-suave">
             Códigos de barras duplicados
           </p>
@@ -49,7 +49,7 @@
           </p>
         </div>
         <div
-          class="flex h-12 w-12 items-center justify-center rounded-xl bg-sucesso/10 text-sucesso"
+          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sucesso/10 text-sucesso"
         >
           <span class="material-symbols-outlined text-[26px]" aria-hidden="true">check_circle</span>
         </div>
@@ -102,9 +102,9 @@
           <p class="text-corpo text-texto-suave">Nenhum produto encontrado para a busca.</p>
         </div>
       } @else {
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse text-left">
-            <thead class="border-b border-desabilitado/40 bg-superficie/40">
+        <div>
+          <table class="block w-full border-collapse text-left md:table">
+            <thead class="hidden border-b border-desabilitado/40 bg-superficie/40 md:table-header-group">
               <tr>
                 <th
                   class="px-lg py-md text-legenda font-semibold uppercase tracking-wider text-texto-suave"
@@ -133,19 +133,47 @@
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-desabilitado/40">
+            <tbody class="block divide-y divide-desabilitado/40 md:table-row-group">
               @for (product of filteredProducts(); track product.id) {
-                <tr class="transition-colors hover:bg-primaria/5">
-                  <td class="tnum px-lg py-md font-mono text-corpo text-texto-suave">
-                    {{ product.barcode }}
+                <tr class="flex flex-col gap-xs p-md transition-colors hover:bg-primaria/5 md:table-row md:p-0">
+                  <td
+                    class="tnum flex items-center justify-between gap-sm font-mono text-corpo text-texto-suave md:table-cell md:px-lg md:py-md"
+                  >
+                    <span
+                      class="font-sans text-legenda font-semibold uppercase tracking-wider text-texto-suave md:hidden"
+                    >
+                      Código de barras
+                    </span>
+                    <span class="min-w-0 break-all">{{ product.barcode }}</span>
                   </td>
-                  <td class="px-lg py-md text-corpo font-semibold text-texto">
-                    {{ product.name }}
+                  <td
+                    class="flex items-center justify-between gap-sm text-corpo font-semibold text-texto md:table-cell md:px-lg md:py-md"
+                  >
+                    <span
+                      class="text-legenda font-semibold uppercase tracking-wider text-texto-suave md:hidden"
+                    >
+                      Produto
+                    </span>
+                    <span class="min-w-0 break-words text-right md:text-left">{{ product.name }}</span>
                   </td>
-                  <td class="tnum px-lg py-md text-right text-corpo-destaque text-texto">
-                    {{ formatPrice(product.priceCents) }}
+                  <td
+                    class="tnum flex items-center justify-between gap-sm text-corpo-destaque text-texto md:table-cell md:px-lg md:py-md md:text-right"
+                  >
+                    <span
+                      class="text-legenda font-semibold uppercase tracking-wider text-texto-suave md:hidden"
+                    >
+                      Preço unitário
+                    </span>
+                    <span>{{ formatPrice(product.priceCents) }}</span>
                   </td>
-                  <td class="px-lg py-md text-center">
+                  <td
+                    class="flex items-center justify-between gap-sm md:table-cell md:px-lg md:py-md md:text-center"
+                  >
+                    <span
+                      class="text-legenda font-semibold uppercase tracking-wider text-texto-suave md:hidden"
+                    >
+                      Status
+                    </span>
                     @if (product.active) {
                       <span
                         class="inline-flex items-center gap-1.5 rounded-full bg-sucesso/10 px-sm py-xs text-legenda font-semibold text-sucesso"
@@ -162,8 +190,15 @@
                       </span>
                     }
                   </td>
-                  <td class="px-lg py-md text-right">
-                    <div class="inline-flex items-center justify-end gap-xs">
+                  <td class="flex flex-col gap-xs md:table-cell md:px-lg md:py-md md:text-right">
+                    <span
+                      class="text-legenda font-semibold uppercase tracking-wider text-texto-suave md:hidden"
+                    >
+                      Ações
+                    </span>
+                    <div
+                      class="flex flex-wrap items-center justify-start gap-xs pt-xs md:inline-flex md:justify-end md:pt-0"
+                    >
                       <button
                         type="button"
                         data-testid="edit-product-btn"
@@ -235,9 +270,9 @@
       data-testid="product-modal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
     >
-      <div class="glass-modal w-full max-w-lg overflow-hidden rounded-2xl">
+      <div class="glass-modal max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl">
         <div
-          class="flex items-start justify-between gap-md border-b border-desabilitado/40 px-lg py-md"
+          class="flex items-start justify-between gap-md border-b border-desabilitado/40 px-md py-sm sm:px-lg sm:py-md"
         >
           <div>
             <h2 id="product-modal-title" class="text-titulo-secao text-texto">
@@ -267,7 +302,7 @@
           </button>
         </div>
 
-        <form novalidate class="flex flex-col gap-md p-lg" (ngSubmit)="submit()">
+        <form novalidate class="flex flex-col gap-md p-md sm:p-lg" (ngSubmit)="submit()">
           <div class="flex flex-col gap-xs">
             <label for="product-name" class="text-corpo-destaque text-texto">
               Nome do Produto <span class="text-perigo">*</span>
@@ -380,13 +415,13 @@
             <p class="text-legenda text-perigo" role="alert">{{ message }}</p>
           }
 
-          <div class="mt-sm flex items-center justify-end gap-sm">
+          <div class="mt-sm flex flex-col-reverse gap-sm sm:flex-row sm:items-center sm:justify-end">
             <button
               type="button"
               data-testid="cancel-product-modal"
               [disabled]="saving()"
               (click)="closeModal()"
-              class="rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+              class="w-full rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               Cancelar
             </button>
@@ -394,7 +429,7 @@
               type="submit"
               data-testid="submit-product"
               [disabled]="saving()"
-              class="rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:bg-desabilitado"
+              class="w-full rounded-xl bg-primaria px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:bg-desabilitado sm:w-auto"
             >
               @if (saving()) {
                 Salvando...
@@ -418,14 +453,14 @@
       data-testid="deactivate-product-modal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
     >
-      <div class="glass-modal flex w-full max-w-md flex-col gap-md rounded-2xl p-lg">
+      <div class="glass-modal flex max-h-[90vh] w-full max-w-md flex-col gap-md overflow-y-auto rounded-2xl p-md sm:p-lg">
         <div class="flex items-start gap-sm border-b border-desabilitado/40 pb-md">
           <div
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-perigo/10 text-perigo"
           >
             <span class="material-symbols-outlined" aria-hidden="true">block</span>
           </div>
-          <div>
+          <div class="min-w-0">
             <h2 id="deactivate-product-modal-title" class="text-titulo-secao text-texto">
               Desativar produto?
             </h2>
@@ -443,13 +478,13 @@
           </p>
         }
 
-        <div class="flex flex-wrap items-center justify-end gap-sm pt-xs">
+        <div class="flex flex-col-reverse gap-sm pt-xs sm:flex-row sm:items-center sm:justify-end">
           <button
             type="button"
             data-testid="cancel-deactivate-btn"
             [disabled]="deactivating()"
             (click)="closeDeactivateConfirm()"
-            class="rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+            class="w-full rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             Voltar
           </button>
@@ -458,7 +493,7 @@
             data-testid="confirm-deactivate-btn"
             [disabled]="deactivating()"
             (click)="confirmDeactivate()"
-            class="rounded-xl bg-perigo px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-perigo/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave"
+            class="w-full rounded-xl bg-perigo px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-perigo/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave sm:w-auto"
           >
             @if (deactivating()) {
               Desativando...
@@ -479,14 +514,14 @@
       data-testid="delete-product-modal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-texto/40 p-md backdrop-blur-sm"
     >
-      <div class="glass-modal flex w-full max-w-md flex-col gap-md rounded-2xl p-lg">
+      <div class="glass-modal flex max-h-[90vh] w-full max-w-md flex-col gap-md overflow-y-auto rounded-2xl p-md sm:p-lg">
         <div class="flex items-start gap-sm border-b border-desabilitado/40 pb-md">
           <div
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-perigo/10 text-perigo"
           >
             <span class="material-symbols-outlined" aria-hidden="true">delete</span>
           </div>
-          <div>
+          <div class="min-w-0">
             <h2 id="delete-product-modal-title" class="text-titulo-secao text-texto">
               Remover produto?
             </h2>
@@ -503,13 +538,13 @@
           </p>
         }
 
-        <div class="flex flex-wrap items-center justify-end gap-sm pt-xs">
+        <div class="flex flex-col-reverse gap-sm pt-xs sm:flex-row sm:items-center sm:justify-end">
           <button
             type="button"
             data-testid="cancel-delete-product-btn"
             [disabled]="deleting()"
             (click)="closeDeleteConfirm()"
-            class="rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50"
+            class="w-full rounded-xl border border-desabilitado bg-superficie/70 px-lg py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             Voltar
           </button>
@@ -518,7 +553,7 @@
             data-testid="confirm-delete-product-btn"
             [disabled]="deleting()"
             (click)="confirmDelete()"
-            class="rounded-xl bg-perigo px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-perigo/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave"
+            class="w-full rounded-xl bg-perigo px-lg py-sm text-corpo-destaque text-superficie shadow-sm shadow-perigo/20 transition-all hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:cursor-not-allowed disabled:bg-desabilitado disabled:text-texto-suave sm:w-auto"
           >
             @if (deleting()) {
               Removendo...

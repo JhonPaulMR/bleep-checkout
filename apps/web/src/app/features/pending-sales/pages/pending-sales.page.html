@@ -1,7 +1,7 @@
-<main class="min-h-screen px-md py-lg lg:px-lg">
+<main class="min-h-screen px-sm py-md sm:px-md sm:py-lg lg:px-lg">
   <div class="mx-auto flex max-w-6xl flex-col gap-lg">
     <header
-      class="glass-panel flex flex-col gap-md rounded-2xl p-lg sm:flex-row sm:items-center sm:justify-between"
+      class="glass-panel flex flex-col gap-md rounded-2xl p-md sm:flex-row sm:items-center sm:justify-between sm:p-lg"
     >
       <div class="flex flex-col gap-xs">
         <div class="flex items-center gap-sm">
@@ -26,7 +26,7 @@
 
       <a
         routerLink="/caixa"
-        class="inline-flex items-center justify-center gap-xs self-start rounded-xl border border-primaria/40 bg-superficie/80 px-lg py-sm text-corpo-destaque text-primaria shadow-2xs transition-all hover:border-primaria hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria sm:self-auto"
+        class="inline-flex w-full items-center justify-center gap-xs rounded-xl border border-primaria/40 bg-superficie/80 px-lg py-sm text-corpo-destaque text-primaria shadow-2xs transition-all hover:border-primaria hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria sm:w-auto"
       >
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">point_of_sale</span>
         <span>Voltar ao caixa</span>
@@ -116,9 +116,9 @@
           @for (sale of sales(); track sale.id) {
             <li
               data-testid="pending-sale-card"
-              class="glass-card flex flex-col gap-md rounded-2xl p-lg transition-all hover:shadow-md sm:flex-row sm:items-center sm:justify-between"
+              class="glass-card flex flex-col gap-md rounded-2xl p-md transition-all hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:p-lg"
             >
-              <div class="flex flex-col gap-sm">
+              <div class="flex min-w-0 flex-col gap-sm">
                 <div class="flex flex-wrap items-center gap-sm">
                   <span class="tnum text-titulo-secao font-bold text-primaria">
                     Venda #{{ sale.number }}
@@ -176,13 +176,15 @@
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-sm">
+              <div
+                class="grid w-full grid-cols-1 gap-xs sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-sm"
+              >
                 <button
                   type="button"
                   data-testid="resume-sale-btn"
                   [disabled]="isSaleBusy(sale.id)"
                   (click)="resumeSale(sale)"
-                  class="inline-flex items-center gap-xs rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
+                  class="inline-flex items-center justify-center gap-xs rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
                 >
                   <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
                     qr_code_2
@@ -196,7 +198,7 @@
                     data-testid="reopen-sale-btn"
                     [disabled]="isSaleBusy(sale.id)"
                     (click)="openReopenConfirm(sale)"
-                    class="inline-flex items-center gap-xs rounded-xl border border-primaria/40 bg-superficie/80 px-md py-sm text-corpo-destaque text-primaria transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado"
+                    class="inline-flex items-center justify-center gap-xs rounded-xl border border-primaria/40 bg-superficie/80 px-md py-sm text-corpo-destaque text-primaria transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:border-desabilitado disabled:text-desabilitado"
                   >
                     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
                       swap_horiz
@@ -210,7 +212,7 @@
                   data-testid="cancel-sale-btn"
                   [disabled]="isSaleBusy(sale.id)"
                   (click)="openCancelConfirm(sale)"
-                  class="inline-flex items-center gap-xs rounded-xl border border-perigo/30 bg-perigo/10 px-md py-sm text-corpo-destaque text-perigo transition-colors hover:bg-perigo hover:text-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:bg-desabilitado/20 disabled:text-texto-suave"
+                  class="inline-flex items-center justify-center gap-xs rounded-xl border border-perigo/30 bg-perigo/10 px-md py-sm text-corpo-destaque text-perigo transition-colors hover:bg-perigo hover:text-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:border-desabilitado disabled:bg-desabilitado/20 disabled:text-texto-suave"
                 >
                   <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
                     cancel
@@ -235,7 +237,9 @@
       (click)="onReopenModalBackdropClick($event)"
       (keydown.escape)="closeReopenConfirm()"
     >
-      <div class="glass-modal flex w-full max-w-md flex-col gap-md rounded-2xl p-lg">
+      <div
+        class="glass-modal flex max-h-[90vh] w-full max-w-md flex-col gap-md overflow-y-auto rounded-2xl p-md sm:p-lg"
+      >
         <div class="flex items-start gap-sm border-b border-desabilitado/40 pb-md">
           <div
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primaria/10 text-primaria"
@@ -263,13 +267,13 @@
           </p>
         }
 
-        <div class="flex flex-wrap justify-end gap-sm pt-xs">
+        <div class="flex flex-col-reverse gap-sm pt-xs sm:flex-row sm:justify-end">
           <button
             type="button"
             data-testid="dismiss-reopen-btn"
             [disabled]="reopeningSale()"
             (click)="closeReopenConfirm()"
-            class="rounded-xl border border-desabilitado/80 bg-superficie/80 px-md py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
+            class="w-full rounded-xl border border-desabilitado/80 bg-superficie/80 px-md py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado sm:w-auto"
           >
             Voltar
           </button>
@@ -278,7 +282,7 @@
             data-testid="confirm-reopen-btn"
             [disabled]="reopeningSale()"
             (click)="confirmReopen()"
-            class="rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
+            class="w-full rounded-xl bg-primaria px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-primaria/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none sm:w-auto"
           >
             @if (reopeningSale()) {
               Reabrindo...
@@ -301,7 +305,9 @@
       (click)="onCancelModalBackdropClick($event)"
       (keydown.escape)="closeCancelConfirm()"
     >
-      <div class="glass-modal flex w-full max-w-md flex-col gap-md rounded-2xl p-lg">
+      <div
+        class="glass-modal flex max-h-[90vh] w-full max-w-md flex-col gap-md overflow-y-auto rounded-2xl p-md sm:p-lg"
+      >
         <div class="flex items-start gap-sm border-b border-desabilitado/40 pb-md">
           <div
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-perigo/10 text-perigo"
@@ -328,13 +334,13 @@
           </p>
         }
 
-        <div class="flex flex-wrap justify-end gap-sm pt-xs">
+        <div class="flex flex-col-reverse gap-sm pt-xs sm:flex-row sm:justify-end">
           <button
             type="button"
             data-testid="dismiss-cancel-btn"
             [disabled]="cancelingSale()"
             (click)="closeCancelConfirm()"
-            class="rounded-xl border border-desabilitado/80 bg-superficie/80 px-md py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado"
+            class="w-full rounded-xl border border-desabilitado/80 bg-superficie/80 px-md py-sm text-corpo-destaque text-texto transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:text-desabilitado sm:w-auto"
           >
             Voltar
           </button>
@@ -343,7 +349,7 @@
             data-testid="confirm-cancel-btn"
             [disabled]="cancelingSale()"
             (click)="confirmCancel()"
-            class="rounded-xl bg-perigo px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-perigo/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none"
+            class="w-full rounded-xl bg-perigo px-md py-sm text-corpo-destaque text-superficie shadow-sm shadow-perigo/20 transition-all hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-perigo disabled:bg-desabilitado disabled:text-texto-suave disabled:shadow-none sm:w-auto"
           >
             @if (cancelingSale()) {
               Cancelando...
