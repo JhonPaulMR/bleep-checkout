@@ -311,8 +311,31 @@ describe('Cadastro de operador — POST /users (e2e)', () => {
       const existingOperators = await prisma.user.findMany({
         where: { role: 'OPERATOR' },
       });
+      const operatorIds = existingOperators.map((op) => op.id);
 
       try {
+        if (operatorIds.length > 0) {
+          const operatorSales = await prisma.sale.findMany({
+            where: { operatorId: { in: operatorIds } },
+            select: { id: true },
+          });
+          const saleIds = operatorSales.map((s) => s.id);
+          if (saleIds.length > 0) {
+            await prisma.creditTransaction.deleteMany({
+              where: { saleId: { in: saleIds } },
+            });
+            await prisma.payment.deleteMany({
+              where: { saleId: { in: saleIds } },
+            });
+            await prisma.saleItem.deleteMany({
+              where: { saleId: { in: saleIds } },
+            });
+            await prisma.sale.deleteMany({
+              where: { id: { in: saleIds } },
+            });
+          }
+        }
+
         await prisma.user.deleteMany({ where: { role: 'OPERATOR' } });
 
         const response = await request(app.getHttpServer())
@@ -323,7 +346,10 @@ describe('Cadastro de operador — POST /users (e2e)', () => {
         expect(response.body.data).toEqual([]);
       } finally {
         if (existingOperators.length > 0) {
-          await prisma.user.createMany({ data: existingOperators });
+          await prisma.user.createMany({
+            data: existingOperators,
+            skipDuplicates: true,
+          });
         }
       }
     });
