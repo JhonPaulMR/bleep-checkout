@@ -42,7 +42,7 @@ export class MercadoPagoGateway implements PaymentGateway {
     try {
       const response = await this.paymentClient.create({
         body: {
-          transaction_amount: input.transactionAmount,
+          transaction_amount: Number(input.transactionAmount.toFixed(2)),
           token: input.token,
           payment_method_id: input.paymentMethodId,
           installments: input.installments,
@@ -72,7 +72,7 @@ export class MercadoPagoGateway implements PaymentGateway {
     try {
       const response = await this.paymentClient.create({
         body: {
-          transaction_amount: input.transactionAmount,
+          transaction_amount: Number(input.transactionAmount.toFixed(2)),
           payment_method_id: 'pix',
           external_reference: input.externalReference,
           description: input.description,
